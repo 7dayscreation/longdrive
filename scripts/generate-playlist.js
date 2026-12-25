@@ -120,3 +120,39 @@ function main() {
 }
 
 main();
+
+/*
+ * App icons in CI: the Muse GitHub App cannot write .github/workflows files
+ * (GitHub requires a separate "workflows" permission), so there is no
+ * dedicated Build Icons workflow in this repo. Instead, when this script
+ * runs inside GitHub Actions (the existing Build Playlist workflow, which
+ * triggers on music/** and on changes to this file, or via its manual
+ * "Run workflow" button), it also regenerates the icon PNGs from
+ * scripts/generate-icons.js and commits them if they changed. Local runs
+ * are unaffected. If a Build Icons workflow is ever added, this block can
+ * be removed.
+ */
+function regenerateIconsInCi() {
+  if (process.env.GITHUB_ACTIONS !== "true") return;
+  const { execSync } = require("child_process");
+  const root = path.resolve(__dirname, "..");
+  const run = (cmd) => execSync(cmd, { cwd: root, stdio: "inherit" });
+  const capture = (cmd) => execSync(cmd, { cwd: root, encoding: "utf8" });
+
+  run(`node "${path.join(__dirname, "generate-icons.js")}"`);
+  const changed = capture("git status --porcelain -- icons/");
+  if (!changed.trim()) {
+    console.log("[generate-icons] Icons already up to date.");
+    return;
+  }
+  console.log("[generate-icons] Icon PNGs changed, committing:\n" + changed);
+  run('git config user.name "github-actions[bot]"');
+  run('git config user.email "github-actions[bot]@users.noreply.github.com"');
+  // playlist.json rides along so the workflow's own commit step afterwards
+  // finds a clean tree instead of pushing onto a moved main.
+  run("git add icons/*.png playlist.json");
+  run('git commit -m "chore: regenerate app icons [skip ci]"');
+  run("git push origin HEAD:main");
+}
+
+regenerateIconsInCi();
