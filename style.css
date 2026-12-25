@@ -15,6 +15,7 @@
   --card-h:204px;
   --art-h:132px;
   --nav-h:64px;
+  --pill-h:84px; /* approx pill height; content padding clears it */
   --pill-gap:12px;
   --radius:18px;
   --shadow:0 22px 44px rgba(10,6,40,.38);
@@ -54,7 +55,8 @@ svg.stroke-icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:roun
 .app{
   --app-pad:14px;
   max-width:1180px;margin:0 auto;
-  padding:0 var(--app-pad) calc(var(--nav-h) + 108px + env(safe-area-inset-bottom));
+  padding:env(safe-area-inset-top) var(--app-pad)
+    calc(var(--nav-h) + var(--pill-h,84px) + 34px + env(safe-area-inset-bottom));
 }
 .view{display:none}
 .view.is-active{display:block;animation:viewIn .35s ease}
@@ -400,7 +402,11 @@ input[type="range"]::-moz-range-thumb{
   bottom:calc(var(--nav-h) + var(--pill-gap) + env(safe-area-inset-bottom));
   width:min(960px,calc(100vw - 24px));z-index:40;
   display:flex;align-items:center;gap:6px;
-  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.34);
+  /* Near-opaque on purpose: the old 15%-white glass let track-list text
+     show through and overlap the pill's own text. Purple glass feel is
+     kept with the gradient + blur, but nothing behind reads through. */
+  background:linear-gradient(180deg,rgba(74,63,150,.97),rgba(35,27,88,.98));
+  border:1px solid rgba(255,255,255,.38);
   border-radius:999px;padding:9px 12px;
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
   box-shadow:0 18px 42px rgba(10,6,40,.42);
@@ -418,7 +424,7 @@ input[type="range"]::-moz-range-thumb{
 .pill-play svg{width:22px;height:22px}
 .pill-mini{
   flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer;
-  background:rgba(18,13,52,.74);border-radius:999px;padding:6px 14px 8px 6px;
+  background:rgba(13,9,40,.88);border-radius:999px;padding:6px 14px 8px 6px;
 }
 .pill-thumb{
   width:38px;height:38px;flex:0 0 38px;border-radius:10px;
@@ -459,7 +465,7 @@ input[type="range"]::-moz-range-thumb{
   height:calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding-bottom:env(safe-area-inset-bottom);
   display:flex;justify-content:space-around;align-items:stretch;
-  background:rgba(23,18,56,.72);border-top:1px solid rgba(255,255,255,.16);
+  background:rgba(19,14,50,.97);border-top:1px solid rgba(255,255,255,.2);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
 }
 .nav-btn{
@@ -478,7 +484,7 @@ input[type="range"]::-moz-range-thumb{
 .sheet{
   position:fixed;left:50%;bottom:calc(var(--nav-h) + 92px + env(safe-area-inset-bottom));
   transform:translateX(-50%);z-index:51;width:min(520px,calc(100vw - 28px));
-  background:rgba(43,35,104,.92);border:1px solid rgba(255,255,255,.3);
+  background:rgba(43,35,104,.98);border:1px solid rgba(255,255,255,.34);
   border-radius:20px;padding:18px;box-shadow:var(--shadow);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
   animation:sheetIn .3s cubic-bezier(.2,.8,.25,1);
@@ -492,8 +498,10 @@ input[type="range"]::-moz-range-thumb{
 }
 .sheet .preset-row{margin-bottom:2px}
 .toast{
-  position:fixed;left:50%;bottom:calc(var(--nav-h) + 96px + env(safe-area-inset-bottom));
-  transform:translate(-50%,16px);z-index:60;max-width:calc(100vw - 40px);
+  /* Toast sits at the TOP: at the bottom it covered the Playing chips
+     and the pill. Top is always clear of controls. */
+  position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));
+  transform:translate(-50%,-16px);z-index:60;max-width:min(440px,calc(100vw - 40px));
   background:rgba(244,241,255,.96);color:#241d5e;font-weight:500;font-size:14px;
   border-radius:22px;padding:12px 20px;box-shadow:0 16px 38px rgba(10,6,40,.42);
   opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;text-align:center;
@@ -586,3 +594,99 @@ body.drive .tagline{font-size:16px}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ════════════════════════════════════════════════════════════════════════
+   FIX PASS — 25 Dec 2026 audit (footer overlap, Playing screen, Drive
+   Mode gap, coverflow clipping, small phones). Purple Coverflow identity
+   unchanged; these rules only fix layout/opacity/spacing.
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* Side coverflow cards: title/count were clipped behind the centre card
+   and overlapped each other. Only the centre card shows text; side cards
+   show their monogram cleanly. Tap a side card to centre it. */
+.cf-card.is-side b,.cf-card.is-side span{visibility:hidden}
+.cf-card.is-side{opacity:.92}
+
+/* Sheet note + disabled EQ presets (phones) */
+.sheet-note{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--ink-soft)}
+.preset-btn.is-disabled,.preset-btn:disabled{opacity:.38;cursor:not-allowed}
+.preset-btn.is-disabled:active{transform:none}
+
+/* Playing: title wraps cleanly, chips never crowd */
+.np-title{overflow-wrap:break-word}
+.np-row .chip-btn{white-space:nowrap}
+
+/* Drive Mode: fill the screen instead of a huge empty gap */
+body.drive{--card-w:158px;--card-h:236px;--art-h:158px;--pill-h:96px}
+body.drive .hero{
+  min-height:calc(100dvh - var(--nav-h) - var(--pill-h) - 44px - env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;justify-content:center;padding-top:8px;
+}
+body.drive .cf-mono{font-size:42px}
+
+/* Phones: compact pill — title gets real width.
+   Shuffle/like/repeat leave the pill (they live on the Playing screen);
+   prev / play / next + thumb + title + progress stay. */
+@media (max-width:600px){
+  :root{--pill-h:70px}
+  .pill{gap:2px;padding:7px 8px;width:calc(100vw - 16px)}
+  .pill-btn{width:40px;height:40px}
+  .pill-btn svg{width:19px;height:19px}
+  .pill-extra,#btn-pill-shuffle,.pill-time{display:none}
+  .pill-mini{gap:8px;padding:4px 12px 6px 4px}
+  .pill-thumb{width:36px;height:36px;flex-basis:36px}
+  .pill-main b{font-size:13.5px}
+  body.drive{--pill-h:88px}
+  body.drive .pill{padding:11px 10px}
+  body.drive .pill-btn{width:52px;height:52px}
+  body.drive .pill-btn svg{width:25px;height:25px}
+  body.drive .pill-thumb{width:44px;height:44px;flex-basis:44px}
+  body.drive .pill-main b{font-size:15px}
+  /* Playing screen fits above the pill: smaller art, tighter rhythm,
+     chips in a clean 2x2 grid, volume visible without scrolling */
+  .playing-page{padding-top:14px}
+  .np-art{width:min(232px,60vw);margin:2px auto 14px}
+  .np-mono{font-size:58px}
+  .np-title{font-size:23px}
+  .np-seek{margin:18px 0 2px}
+  .np-controls{gap:10px;margin:10px 0 16px}
+  .ctl-play{width:64px;height:64px}
+  .np-row{
+    display:grid;grid-template-columns:1fr 1fr;gap:8px;
+    max-width:380px;margin:0 auto 12px;
+  }
+  .np-row .chip-btn{justify-content:center;padding:10px 8px}
+  .np-volume{max-width:380px}
+  .sheet{bottom:calc(var(--nav-h) + var(--pill-h) + 22px + env(safe-area-inset-bottom));
+    max-height:calc(100dvh - var(--nav-h) - var(--pill-h) - 90px);overflow-y:auto}
+  .list-head h1{font-size:20px}
+  .shortcut-grid{grid-template-columns:1fr}
+}
+
+/* Short phones (e.g. 360x740): Playing still fits above the pill */
+@media (max-width:600px) and (max-height:780px){
+  .np-art{width:min(196px,52vw);margin-bottom:12px}
+  .np-mono{font-size:46px}
+  .np-title{font-size:20px;margin:6px 0 3px}
+  .np-seek{margin-top:12px}
+  .np-controls{margin:6px 0 12px}
+  .ctl-play{width:58px;height:58px}
+  .ctl-btn{width:44px;height:44px}
+  body.drive{--card-w:142px;--card-h:212px;--art-h:140px}
+}
+
+/* Desktop Drive Mode: bigger cards, centred, no empty column */
+@media (min-width:1024px){
+  body.drive{--card-w:216px;--card-h:296px;--art-h:202px}
+  body.drive .cf-mono{font-size:54px}
+  body.drive .hero{min-height:calc(100dvh - var(--nav-h) - 170px)}
+}
+
+/* Drive Mode now-playing line: fills the space, readable at a glance */
+.drive-now{display:none;text-align:center;margin-top:26px;padding:0 24px}
+body.drive .drive-now{display:block}
+.drive-now b{display:block;font-size:22px;font-weight:500;line-height:1.3;overflow-wrap:break-word}
+.drive-now span{display:block;margin-top:4px;font-size:14px;color:var(--ink-soft)}
+@media (min-width:1024px){.drive-now b{font-size:27px}}
+
+@media (max-width:600px){.empty-state{padding:26px 20px}}

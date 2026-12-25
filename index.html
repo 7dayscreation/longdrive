@@ -6,9 +6,15 @@
 <title>LongDrive — Mehul's Personal Collection</title>
 <meta name="description" content="LongDrive: a personal music player for long drives. Old Is Gold, Devotional, Jivan Ni Pagdhare, Trikal Sandhya.">
 <meta name="theme-color" content="#241d5e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LongDrive">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23241d5e'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%239d94e8' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='13' fill='%237b72c9'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%23f4f1ff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <div class="ambient" id="ambient" aria-hidden="true"></div>
@@ -27,8 +33,12 @@
 
         <div class="coverflow" id="coverflow" role="tablist" aria-label="Choose a playlist"></div>
 
-        <p class="tagline" id="tagline">57 songs, ek lambi drive ke liye.</p>
+        <p class="tagline" id="tagline">57 songs for one long drive.</p>
         <div class="flow-dots" id="flow-dots" aria-hidden="true"></div>
+        <div class="drive-now" id="drive-now" aria-live="polite">
+          <b id="drive-now-title">Select a song</b>
+          <span id="drive-now-sub">LongDrive</span>
+        </div>
       </section>
 
       <section class="home-list" id="home-list" aria-label="Songs">
@@ -75,7 +85,7 @@
       <section class="panel" aria-label="Recently played">
         <div class="panel-head"><h2>Recently Played</h2></div>
         <div class="track-list compact" id="recent-list"></div>
-        <p class="panel-empty" id="recent-empty">Jo song bajega, wo yahan dikhega.</p>
+        <p class="panel-empty" id="recent-empty">Songs you play will appear here.</p>
       </section>
 
       <section class="panel" aria-label="Add your own files">
@@ -162,7 +172,7 @@
           <button class="preset-btn" type="button" data-preset="Acoustic">Acoustic</button>
           <button class="preset-btn" type="button" data-preset="Treble">Treble Air</button>
         </div>
-        <p class="panel-text">Real Web Audio equalizer. Pick a preset, fark turant sunai dega.</p>
+        <p class="panel-text" id="eq-note">Real equalizer for desktop. On phones it stays off, so music keeps playing with the screen off.</p>
       </section>
 
       <section class="panel">
@@ -284,6 +294,7 @@
 <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
 <div class="sheet" id="sheet-eq" hidden role="dialog" aria-label="Sound EQ">
   <div class="sheet-head"><h2>Sound EQ</h2><button class="sheet-close" type="button" data-close-sheet aria-label="Close">✕</button></div>
+  <p class="sheet-note" id="eq-sheet-note">On phones the equalizer stays off, so music keeps playing with the screen off.</p>
   <div class="preset-row" id="eq-presets-sheet">
     <button class="preset-btn" type="button" data-preset="Flat">Flat</button>
     <button class="preset-btn" type="button" data-preset="BassBoost">Bass Boost</button>
@@ -306,8 +317,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <input id="file-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple hidden>
-<audio id="audio" preload="metadata" crossorigin="anonymous"></audio>
+<!-- Direct HTML5 playback (no crossorigin, no Web Audio graph by default):
+     this is what lets music keep playing on a phone with the screen off. -->
+<audio id="audio" preload="auto"></audio>
 
-<script src="player.js"></script>
+<script src="player.js?v=3"></script>
 </body>
 </html>

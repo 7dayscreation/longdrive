@@ -2,6 +2,14 @@
  * LongDrive — Purple Coverflow edition
  * Mehul's personal music player. Vanilla JS, no frameworks.
  *
+ * Playback architecture (important): songs play DIRECTLY through the
+ * <audio> element by default. That is what lets a phone keep playing
+ * with the screen off / locked, with lock-screen controls. Routing
+ * audio through a Web Audio graph (the equalizer) makes mobile
+ * browsers suspend playback on screen lock, so the EQ graph is only
+ * ever created on non-touch (desktop) devices, and only when the
+ * user explicitly picks a non-Flat preset. Never "optimise" this back.
+ *
  * Preview build: audio streams from the live GitHub Pages site so this
  * folder can be opened anywhere and Mehul's real songs play.
  * When this UI is deployed INTO the longdrive repo, set AUDIO_BASE to ""
@@ -23,33 +31,33 @@ const AUDIO_CACHE_NAME = "longdrive-audio-cache-v1";
 const PLAYLISTS = [
   {
     key: "liked", label: "Liked Songs", mono: "♥",
-    art: "linear-gradient(150deg,#b85c8a,#6d3b8a)",
+    art: "linear-gradient(150deg,#b06aa8,#5f3a8a)",
     bg: "linear-gradient(180deg,#8a6bb8 0%,#5b4396 36%,#2a1d5e 70%,#171238 100%)",
-    tagline: "Jo dil ko chhu jaye, wo yahan."
+    tagline: "The songs closest to your heart."
   },
   {
     key: "devotional", label: "Devotional", mono: "De",
-    art: "linear-gradient(150deg,#e8a33d,#b85c38)",
+    art: "linear-gradient(150deg,#d99a4e,#8a4f6d)",
     bg: "linear-gradient(180deg,#9a7bc0 0%,#6d4f9e 34%,#33205e 70%,#171238 100%)",
-    tagline: "Subah ki shanti, drive ke saath."
+    tagline: "Morning peace, with every drive."
   },
   {
     key: "old-is-gold", label: "Old Is Gold", mono: "OG",
     art: "linear-gradient(150deg,#8f86e8,#4b4396)",
     bg: "linear-gradient(180deg,#7b72c9 0%,#4b4396 34%,#241d5e 68%,#171238 100%)",
-    tagline: "57 songs, ek lambi drive ke liye."
+    tagline: "57 songs for one long drive."
   },
   {
     key: "jivan-ni-pagdhare", label: "Jivan Ni Pagdhare", mono: "Ji",
-    art: "linear-gradient(150deg,#5b8e7d,#2f5d6b)",
+    art: "linear-gradient(150deg,#5f8f83,#3d4a8a)",
     bg: "linear-gradient(180deg,#6f7fc4 0%,#44549e 36%,#1f2a5e 70%,#121238 100%)",
-    tagline: "Jivan ni pagdhare, dhire dhire."
+    tagline: "Step by step, along the path of life."
   },
   {
     key: "trikal-sandhya", label: "Trikal Sandhya", mono: "Tr",
     art: "linear-gradient(150deg,#5a4a9e,#241d5e)",
     bg: "linear-gradient(180deg,#6a63b8 0%,#3d3486 36%,#1d1850 70%,#100d30 100%)",
-    tagline: "Sandhya ka sukoon, har roz."
+    tagline: "Evening calm, every day."
   }
 ];
 const DEFAULT_PLAYLIST_INDEX = 2; /* Old Is Gold, centre card */
@@ -234,6 +242,11 @@ function restoreSettings() {
     if (repeat !== null) state.repeatMode = Math.min(2, Math.max(0, parseInt(repeat, 10) || 0));
     const eq = readStore("pmp_eq");
     if (eq && EQ_PRESETS[eq]) state.eqPreset = eq;
+    /* A preset saved on desktop must never switch a phone into the
+       Web Audio graph (screen-off playback would stop). */
+    if (window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) {
+      state.eqPreset = "Flat";
+    }
     const speed = readStore("pmp_speed");
     if (speed && !isNaN(parseFloat(speed))) state.playbackRate = parseFloat(speed);
     const playlist = readStore("pmp_playlist_index");
@@ -249,7 +262,9 @@ function restoreSettings() {
 /* ── Rendering: coverflow ────────────────────────────────────────────── */
 function coverflowOffsetPx() {
   const cardW = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--card-w")) || 136;
-  return cardW * 0.62;
+  /* Phones: push side cards further out so their monogram is not hidden
+     behind the centre card. Desktop keeps the tighter approved fan. */
+  return cardW * (window.innerWidth < 640 ? 0.76 : 0.62);
 }
 
 function renderCoverflow() {
@@ -260,7 +275,7 @@ function renderCoverflow() {
     const count = playlistCount(pl.key);
     const card = document.createElement("button");
     card.type = "button";
-    card.className = "cf-card" + (off === 0 ? " is-centre" : "");
+    card.className = "cf-card" + (off === 0 ? " is-centre" : " is-side");
     card.setAttribute("role", "tab");
     card.setAttribute("aria-selected", off === 0 ? "true" : "false");
     card.setAttribute("aria-label", pl.label + ", " + count + " songs");
@@ -371,13 +386,13 @@ function renderTrackList() {
   if (!list.length) {
     els.empty.hidden = false;
     if (state.searchQuery) {
-      els.emptyText.textContent = "“" + state.searchQuery + "” nahi mila.";
-      els.emptySub.textContent = "Doosra naam try karo, ya playlist badlo.";
+      els.emptyText.textContent = "No match for “" + state.searchQuery + "”.";
+      els.emptySub.textContent = "Try another name, or switch playlists.";
     } else if (def.key === "liked") {
-      els.emptyText.textContent = "Abhi koi liked song nahi hai.";
-      els.emptySub.textContent = "Kisi song par dil wala button dabao, wo yahan aa jayega.";
+      els.emptyText.textContent = "No liked songs yet.";
+      els.emptySub.textContent = "Tap the heart on any song and it will appear here.";
     } else {
-      els.emptyText.textContent = "Is playlist mein abhi songs nahi hain.";
+      els.emptyText.textContent = "This playlist has no songs yet.";
       els.emptySub.textContent = "";
     }
   } else {
@@ -438,6 +453,8 @@ function syncNowPlaying() {
   els.npKicker.textContent = def.label.toUpperCase();
   els.npTitle.textContent = title;
   els.npArtist.textContent = track ? (track.artist || def.label) : "LongDrive";
+  $("drive-now-title").textContent = title;
+  $("drive-now-sub").textContent = sub;
 
   const icon = state.isPlaying ? PAUSE_PATH : PLAY_PATH;
   $("pill-play-icon").innerHTML = '<path d="' + icon + '"/>';
@@ -508,6 +525,18 @@ function trackUrl(track) {
   return AUDIO_BASE + encodeURI(track.path);
 }
 
+/* URL we can use RIGHT NOW without awaiting anything, or null if an
+   offline-cache lookup is needed first. Keeping the ended -> next-track
+   path synchronous matters with the screen off: the browser is far
+   more likely to let the next song start inside the same task. */
+function peekPlayableUrl(track) {
+  if (!track || !track.path) return "";
+  if (track.path.startsWith("blob:") || track.path.startsWith("data:")) return track.path;
+  if (state.blobUrls.has(track.path)) return state.blobUrls.get(track.path);
+  if (state.cachedPaths.has(track.path)) return null; /* needs cache lookup */
+  return trackUrl(track);
+}
+
 async function getPlayableUrl(track) {
   if (!track || !track.path) return "";
   if (track.path.startsWith("blob:") || track.path.startsWith("data:")) return track.path;
@@ -575,8 +604,8 @@ async function cacheTrack(track) {
 
 async function savePlaylistOffline() {
   const list = visibleTracks().filter((t) => t.path && !t.path.startsWith("blob:"));
-  if (!list.length) { showToast("Is playlist mein save karne ko songs nahi hain."); return; }
-  if (!("caches" in window)) { showToast("Is browser mein offline save available nahi hai."); return; }
+  if (!list.length) { showToast("No songs in this playlist to save."); return; }
+  if (!("caches" in window)) { showToast("Offline saving is not available in this browser."); return; }
   showToast("Saving " + list.length + " songs for offline drive…");
   let done = 0;
   for (const track of list) {
@@ -586,7 +615,7 @@ async function savePlaylistOffline() {
   updateCacheUI();
   renderTrackList();
   showToast(done === list.length
-    ? "✓ " + done + " songs saved. Zero network par bhi chalenge."
+    ? "✓ " + done + " songs saved. They will play with no network too."
     : done + " of " + list.length + " songs saved.");
 }
 
@@ -602,18 +631,50 @@ async function clearAudioCache() {
   showToast("Offline cache cleared.");
 }
 
-/* ── Web Audio EQ ──────────────────────────────────────────────────────
-   The audio host (GitHub Pages) sends Access-Control-Allow-Origin: *,
-   and the <audio> element uses crossorigin="anonymous", so routing
-   through Web Audio is safe and will not silence playback. The graph is
-   created lazily on the first user-initiated play. If anything fails,
-   we simply never create the graph and audio plays direct. */
+/* ── Web Audio EQ — DESKTOP ONLY, ON PURPOSE ───────────────────────────
+   Root cause of "music stops when the phone screen turns off": the old
+   build routed ALL playback through a Web Audio graph on every play,
+   even with the Flat preset. Mobile browsers (especially iOS Safari,
+   including the installed home-screen app) suspend the AudioContext
+   when the screen locks or the app goes to the background, so the
+   music stopped. Direct <audio> playback does not have this problem:
+   the OS keeps it playing and shows lock-screen controls.
+
+   So: the graph is created ONLY when (a) the device is non-touch /
+   desktop AND (b) the user explicitly picks a non-Flat preset.
+   On phones the presets are disabled with an honest note in the UI.
+   There is no fake/label-only EQ anywhere. */
+const IS_TOUCH_DEVICE = window.matchMedia("(pointer: coarse)").matches ||
+  "ontouchstart" in window;
+const EQ_ALLOWED = !IS_TOUCH_DEVICE;
 const eq = { ctx: null, filters: [], ready: false, failed: false };
 
 function initEq() {
+  if (!EQ_ALLOWED || state.eqPreset === "Flat") return; /* direct playback */
   if (eq.ready || eq.failed) {
     if (eq.ctx && eq.ctx.state === "suspended") eq.ctx.resume().catch(() => {});
     return;
+  }
+  /* Cross-origin audio (this preview streams from GitHub Pages) must be
+     loaded in CORS mode before Web Audio can process it, otherwise the
+     graph outputs silence. The element intentionally has no
+     crossorigin attribute for normal direct playback, so switch it on
+     here — desktop only — reloading the current song in place. */
+  if (audio.src && !audio.crossOrigin &&
+      !audio.src.startsWith("blob:") && !audio.src.startsWith("data:")) {
+    try {
+      if (new URL(audio.src).origin !== location.origin) {
+        const wasPlaying = !audio.paused;
+        const at = audio.currentTime || 0;
+        audio.crossOrigin = "anonymous";
+        audio.load();
+        audio.addEventListener("loadedmetadata", function restore() {
+          audio.removeEventListener("loadedmetadata", restore);
+          try { audio.currentTime = at; } catch (e) {}
+          if (wasPlaying) audio.play().catch(() => {});
+        });
+      }
+    } catch (e) {}
   }
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -648,6 +709,14 @@ function applyEqGains() {
 
 function setEqPreset(preset, announce) {
   if (!EQ_PRESETS[preset]) preset = "Flat";
+  if (!EQ_ALLOWED && preset !== "Flat") {
+    /* Honest refusal instead of a fake EQ: applying it on a phone would
+       break screen-off playback, which matters more on a long drive. */
+    preset = "Flat";
+    if (announce) {
+      showToast("Equalizer is desktop-only, so music keeps playing with your screen off.");
+    }
+  }
   state.eqPreset = preset;
   store("pmp_eq", preset);
   applyEqGains();
@@ -675,8 +744,11 @@ async function playTrack(id, autoplay, queueIds) {
   state.recentIds = [String(track.id), ...state.recentIds.filter((r) => r !== String(track.id))].slice(0, 30);
   store("pmp_recents", JSON.stringify(state.recentIds));
 
-  const url = await getPlayableUrl(track);
-  if (String(state.currentTrackId) !== String(track.id)) return; /* user skipped fast */
+  let url = peekPlayableUrl(track);
+  if (url === null) {
+    url = await getPlayableUrl(track);
+    if (String(state.currentTrackId) !== String(track.id)) return; /* user skipped fast */
+  }
   if (audio.src !== url) audio.src = url;
   audio.playbackRate = state.playbackRate;
   audio.volume = state.isMuted ? 0 : state.volume;
@@ -687,11 +759,40 @@ async function playTrack(id, autoplay, queueIds) {
   updateMediaSession(track);
 
   if (autoplay) {
-    initEq();
+    initEq(); /* desktop non-Flat only; phones stay direct */
     try { await audio.play(); }
     catch (e) { /* autoplay policy / load error: UI stays paused */ }
   }
   syncNowPlaying();
+  preloadNextTrack();
+}
+
+/* While a song plays, resolve (and quietly buffer) the NEXT song so the
+   queue continues with the screen off without an async gap. */
+let nextPreloadEl = null;
+function nextTrackInQueue() {
+  const queue = queueTracks();
+  if (!queue.length) return null;
+  const idx = queue.findIndex((t) => String(t.id) === String(state.currentTrackId));
+  if (idx < 0) return null;
+  if (!state.isShuffle && state.repeatMode === 0 && idx === queue.length - 1) return null;
+  return queue[(idx + 1) % queue.length];
+}
+function preloadNextTrack() {
+  const next = nextTrackInQueue();
+  if (!next || String(next.id) === String(state.currentTrackId)) return;
+  /* Resolve the offline-cache URL now, not at track end. */
+  getPlayableUrl(next).then((url) => {
+    if (!url || url.startsWith("blob:")) return;
+    const saveData = navigator.connection && navigator.connection.saveData;
+    if (saveData) return;
+    if (!nextPreloadEl) {
+      nextPreloadEl = new Audio();
+      nextPreloadEl.preload = "auto";
+      nextPreloadEl.muted = true;
+    }
+    if (nextPreloadEl.src !== url) nextPreloadEl.src = url;
+  }).catch(() => {});
 }
 
 function togglePlayPause() {
@@ -702,7 +803,7 @@ function togglePlayPause() {
   }
   if (audio.paused) {
     initEq();
-    audio.play().catch(() => showToast("Song load nahi ho raha, network check karo."));
+    audio.play().catch(() => showToast("This song could not load. Please check your network."));
   } else {
     audio.pause();
   }
@@ -764,10 +865,10 @@ function toggleLike(id) {
   const key = String(id);
   if (state.likedIds.has(key)) {
     state.likedIds.delete(key);
-    showToast("Liked se hataya.");
+    showToast("Removed from Liked Songs.");
   } else {
     state.likedIds.add(key);
-    showToast("Liked Songs mein add ho gaya ♥");
+    showToast("Added to Liked Songs ♥");
   }
   store("pmp_liked", JSON.stringify([...state.likedIds]));
   refreshLists();
@@ -818,7 +919,7 @@ function setSleepTimer(value) {
   if (value === "track") {
     state.sleepEndOfTrack = true;
     syncTimerLabels("End of track");
-    showToast("Sleep timer: song khatam hote hi band.");
+    showToast("Sleep timer: music stops at the end of this song.");
     return;
   }
   const minutes = parseInt(value, 10) || 0;
@@ -835,9 +936,9 @@ function setSleepTimer(value) {
       btn.classList.toggle("active", btn.getAttribute("data-timer") === "0");
     });
     syncTimerLabels("Off");
-    showToast("Sleep timer: music band. Good night 🌙");
+    showToast("Sleep timer: music stopped. Good night 🌙");
   }, minutes * 60 * 1000);
-  showToast("Sleep timer: " + minutes + " minute mein band hoga.");
+  showToast("Sleep timer: music stops in " + minutes + " minutes.");
 }
 function cancelSleepTimer(syncButtons) {
   if (state.sleepTimer) clearTimeout(state.sleepTimer);
@@ -855,18 +956,44 @@ function syncTimerLabels(text) {
 function updateMediaSession(track) {
   if (!("mediaSession" in navigator) || !track) return;
   try {
+    const art = (file, sizes) => ({
+      src: new URL("icons/" + file, location.href).href, sizes, type: "image/png"
+    });
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
       artist: track.artist || "LongDrive",
-      album: track.folderLabel || "LongDrive"
+      album: track.folderLabel || "LongDrive",
+      artwork: [art("icon-192.png", "192x192"), art("icon-512.png", "512x512")]
     });
-    navigator.mediaSession.setActionHandler("play", () => { initEq(); audio.play().catch(() => {}); });
-    navigator.mediaSession.setActionHandler("pause", () => audio.pause());
-    navigator.mediaSession.setActionHandler("previoustrack", playPrev);
-    navigator.mediaSession.setActionHandler("nexttrack", () => playNext(true));
-    navigator.mediaSession.setActionHandler("seekto", (details) => {
-      if (details.seekTime !== undefined && audio.duration) audio.currentTime = details.seekTime;
+    const set = (action, handler) => {
+      try { navigator.mediaSession.setActionHandler(action, handler); } catch (e) {}
+    };
+    set("play", () => { audio.play().catch(() => {}); });
+    set("pause", () => audio.pause());
+    set("stop", () => { audio.pause(); audio.currentTime = 0; });
+    set("previoustrack", playPrev);
+    set("nexttrack", () => playNext(true));
+    set("seekbackward", (d) => {
+      audio.currentTime = Math.max(0, audio.currentTime - (d.seekOffset || 10));
     });
+    set("seekforward", (d) => {
+      const dur = audio.duration || Infinity;
+      audio.currentTime = Math.min(dur, audio.currentTime + (d.seekOffset || 10));
+    });
+    set("seekto", (d) => {
+      if (d.seekTime !== undefined && audio.duration) {
+        if (d.fastSeek && audio.fastSeek) audio.fastSeek(d.seekTime);
+        else audio.currentTime = d.seekTime;
+      }
+    });
+    syncMediaSessionState();
+  } catch (e) {}
+}
+
+function syncMediaSessionState() {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    navigator.mediaSession.playbackState = audio.paused ? "paused" : "playing";
   } catch (e) {}
 }
 
@@ -892,7 +1019,8 @@ function setDriveMode(on) {
   btn.textContent = on ? "DRIVE ON" : "DRIVE MODE";
   btn.setAttribute("aria-pressed", on ? "true" : "false");
   if (on) setView("home");
-  showToast(on ? "Drive Mode On — bade controls, no distraction." : "Drive Mode Off");
+  renderCoverflow(); /* Drive Mode uses larger cards */
+  showToast(on ? "Drive Mode on — big controls, no distractions." : "Drive Mode off");
 }
 
 function openSheet(id) {
@@ -922,7 +1050,7 @@ function addLocalFiles(fileList) {
     path: URL.createObjectURL(file)
   }));
   state.tracks = [...newTracks, ...state.tracks];
-  showToast(newTracks.length + (newTracks.length > 1 ? " songs" : " song") + " add ho gaye.");
+  showToast(newTracks.length + (newTracks.length > 1 ? " songs" : " song") + " added.");
   setView("home");
   playTrack(newTracks[0].id, true, newTracks.map((t) => String(t.id)));
   renderLibrary();
@@ -945,7 +1073,7 @@ function initEvents() {
 
   $("btn-shuffle-play").addEventListener("click", () => {
     const list = visibleTracks();
-    if (!list.length) { showToast("Is playlist mein songs nahi hain."); return; }
+    if (!list.length) { showToast("This playlist has no songs."); return; }
     if (!state.isShuffle) toggleShuffle();
     const pick = list[Math.floor(Math.random() * list.length)];
     playTrack(pick.id, true, list.map((t) => String(t.id)));
@@ -1022,7 +1150,11 @@ function initEvents() {
 
   /* EQ + timer presets (settings + sheets) */
   document.querySelectorAll(".preset-btn[data-preset]").forEach((btn) => {
-    btn.addEventListener("click", () => { initEq(); setEqPreset(btn.getAttribute("data-preset"), true); });
+    btn.addEventListener("click", () => {
+      setEqPreset(btn.getAttribute("data-preset"), true);
+      initEq(); /* no-op on phones and for Flat — see EQ note above */
+      applyEqGains();
+    });
   });
   document.querySelectorAll(".preset-btn[data-timer]").forEach((btn) => {
     btn.addEventListener("click", () => setSleepTimer(btn.getAttribute("data-timer")));
@@ -1042,8 +1174,14 @@ function initEvents() {
   });
 
   /* Audio element */
-  audio.addEventListener("play", () => { state.isPlaying = true; syncNowPlaying(); renderTrackList(); });
-  audio.addEventListener("pause", () => { state.isPlaying = false; syncNowPlaying(); renderTrackList(); });
+  audio.addEventListener("play", () => {
+    state.isPlaying = true; syncNowPlaying(); renderTrackList();
+    syncMediaSessionState(); preloadNextTrack();
+  });
+  audio.addEventListener("pause", () => {
+    state.isPlaying = false; syncNowPlaying(); renderTrackList();
+    syncMediaSessionState();
+  });
   audio.addEventListener("timeupdate", updateProgressUI);
   audio.addEventListener("loadedmetadata", updateProgressUI);
   audio.addEventListener("durationchange", updateProgressUI);
@@ -1054,7 +1192,7 @@ function initEvents() {
         btn.classList.toggle("active", btn.getAttribute("data-timer") === "0");
       });
       syncTimerLabels("Off");
-      showToast("Sleep timer: song khatam, music band. 🌙");
+      showToast("Sleep timer: music stopped. 🌙");
       state.isPlaying = false;
       syncNowPlaying();
       return;
@@ -1067,8 +1205,10 @@ function initEvents() {
     playNext(false);
   });
   audio.addEventListener("error", () => {
-    if (state.currentTrackId && audio.src) {
-      showToast("Ye song load nahi ho raha. Network check karke phir try karo.");
+    /* Only complain if a song was meant to be playing — not when a
+       track is merely cued on first load. */
+    if (state.currentTrackId && audio.src && state.isPlaying) {
+      showToast("This song could not load. Please check your network and try again.");
     }
   });
 
@@ -1099,8 +1239,26 @@ function initEvents() {
 }
 
 /* ── Init ────────────────────────────────────────────────────────────── */
+function setupEqAvailability() {
+  if (EQ_ALLOWED) return;
+  document.querySelectorAll(".preset-btn[data-preset]").forEach((btn) => {
+    if (btn.getAttribute("data-preset") !== "Flat") {
+      btn.disabled = true;
+      btn.classList.add("is-disabled");
+      btn.title = "Desktop only — keeps screen-off playback working on phones";
+    }
+  });
+  const note = "Equalizer is desktop-only. On this phone it stays off, " +
+    "so music keeps playing with the screen off and on the lock screen.";
+  const settingsNote = $("eq-note");
+  if (settingsNote) settingsNote.textContent = note;
+  const sheetNote = $("eq-sheet-note");
+  if (sheetNote) sheetNote.textContent = note;
+}
+
 async function init() {
   restoreSettings();
+  setupEqAvailability();
   initEvents();
   setEqPreset(state.eqPreset, false);
   setSpeed(state.playbackRate);
@@ -1130,13 +1288,24 @@ async function init() {
     await playTrack(cue.id, false, list.length ? list.map((t) => String(t.id)) : [String(cue.id)]);
   }
   syncNowPlaying();
+  registerServiceWorker();
+}
+
+/* Minimal service worker: network-first for the app shell so updates
+   always arrive, cache only as an offline fallback. Audio files are
+   never touched by it (offline songs use their own cache above). */
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  if (location.protocol !== "https:" && location.hostname !== "localhost" &&
+      location.hostname !== "127.0.0.1") return;
+  navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 
 document.addEventListener("DOMContentLoaded", init);
 
 /* Small public API for debugging / future embedding. */
 window.LongDriveApp = {
-  state, PLAYLISTS, AUDIO_BASE, eq,
+  state, PLAYLISTS, AUDIO_BASE, eq, EQ_ALLOWED, IS_TOUCH_DEVICE,
   selectPlaylist, playTrack, togglePlayPause, playNext, playPrev,
   toggleShuffle, toggleRepeat, toggleLike, setEqPreset, setSleepTimer,
   setDriveMode, setView, visibleTracks, playlistCount,
