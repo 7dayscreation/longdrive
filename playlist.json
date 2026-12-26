@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-25T18:15:39.122Z",
+  "generated": "2026-12-26T08:46:41.935Z",
   "playlists": [
     {
       "folder": "Jivan ni Pagdhare",
@@ -105,131 +105,243 @@
         {
           "id": 13,
           "folder": "Old is Gold",
-          "filename": "Aaj Purani Raahon Se - raag.fm.mp3",
-          "title": "Aaj Purani Raahon Se Raag.Fm",
-          "path": "music/Old is Gold/Aaj Purani Raahon Se - raag.fm.mp3"
+          "filename": "Aaj Purani Raahon Se - Aadmi.mp3",
+          "title": "Aaj Purani Raahon Se Aadmi",
+          "path": "music/Old is Gold/Aaj Purani Raahon Se - Aadmi.mp3"
         },
         {
           "id": 14,
+          "folder": "Old is Gold",
+          "filename": "Aao Na Gale Lag Jao Na (Mere Jeevan Saathi) - raag.fm.mp3",
+          "title": "Aao Na Gale Lag Jao Na (Mere Jeevan Saathi) Raag.Fm",
+          "path": "music/Old is Gold/Aao Na Gale Lag Jao Na (Mere Jeevan Saathi) - raag.fm.mp3"
+        },
+        {
+          "id": 15,
           "folder": "Old is Gold",
           "filename": "Aasman Se Aaya Farishta - raag.fm.mp3",
           "title": "Aasman Se Aaya Farishta Raag.Fm",
           "path": "music/Old is Gold/Aasman Se Aaya Farishta - raag.fm.mp3"
         },
         {
-          "id": 15,
+          "id": 16,
           "folder": "Old is Gold",
           "filename": "Akele Akele Kahan Ja Rahe Ho - raag.fm.mp3",
           "title": "Akele Akele Kahan Ja Rahe Ho Raag.Fm",
           "path": "music/Old is Gold/Akele Akele Kahan Ja Rahe Ho - raag.fm.mp3"
         },
         {
-          "id": 16,
+          "id": 17,
+          "folder": "Old is Gold",
+          "filename": "Chura Liya Hai Tumne Jo Dil Ko (The Great Gambler) - raag.fm.mp3",
+          "title": "Chura Liya Hai Tumne Jo Dil Ko (The Great Gambler) Raag.Fm",
+          "path": "music/Old is Gold/Chura Liya Hai Tumne Jo Dil Ko (The Great Gambler) - raag.fm.mp3"
+        },
+        {
+          "id": 18,
           "folder": "Old is Gold",
           "filename": "Chura Liya Hai Tumne Jo Dil Ko (Yaadon Ki Baaraat) - raag.fm.mp3",
           "title": "Chura Liya Hai Tumne Jo Dil Ko (Yaadon Ki Baaraat) Raag.Fm",
           "path": "music/Old is Gold/Chura Liya Hai Tumne Jo Dil Ko (Yaadon Ki Baaraat) - raag.fm.mp3"
         },
         {
-          "id": 17,
+          "id": 19,
           "folder": "Old is Gold",
           "filename": "Dheere Dheere Chal Chand - raag.fm.mp3",
           "title": "Dheere Dheere Chal Chand Raag.Fm",
           "path": "music/Old is Gold/Dheere Dheere Chal Chand - raag.fm.mp3"
         },
         {
-          "id": 18,
+          "id": 20,
           "folder": "Old is Gold",
           "filename": "Dil Hoom Hoom Kare (Male) - raag.fm.mp3",
           "title": "Dil Hoom Hoom Kare (Male) Raag.Fm",
           "path": "music/Old is Gold/Dil Hoom Hoom Kare (Male) - raag.fm.mp3"
         },
         {
-          "id": 19,
+          "id": 21,
           "folder": "Old is Gold",
           "filename": "Dil Hoon Hoon Kare (Female) - raag.fm.mp3",
           "title": "Dil Hoon Hoon Kare (Female) Raag.Fm",
           "path": "music/Old is Gold/Dil Hoon Hoon Kare (Female) - raag.fm.mp3"
         },
         {
-          "id": 20,
+          "id": 22,
+          "folder": "Old is Gold",
+          "filename": "Dil Tadap Tadap Ke Kah (Madhumati) - raag.fm.mp3",
+          "title": "Dil Tadap Tadap Ke Kah (Madhumati) Raag.Fm",
+          "path": "music/Old is Gold/Dil Tadap Tadap Ke Kah (Madhumati) - raag.fm.mp3"
+        },
+        {
+          "id": 23,
+          "folder": "Old is Gold",
+          "filename": "Dum Maro Dum Mit Jaye Gham (Hare Rama Hare Krishna) - raag.fm.mp3",
+          "title": "Dum Maro Dum Mit Jaye Gham (Hare Rama Hare Krishna) Raag.Fm",
+          "path": "music/Old is Gold/Dum Maro Dum Mit Jaye Gham (Hare Rama Hare Krishna) - raag.fm.mp3"
+        },
+        {
+          "id": 24,
           "folder": "Old is Gold",
           "filename": "Ek Ladki Bheegi Bhagi Si (Revival) - raag.fm.mp3",
           "title": "Ek Ladki Bheegi Bhagi Si (Revival) Raag.Fm",
           "path": "music/Old is Gold/Ek Ladki Bheegi Bhagi Si (Revival) - raag.fm.mp3"
         },
         {
-          "id": 21,
+          "id": 25,
+          "folder": "Old is Gold",
+          "filename": "Ek Main Aur Ek Tu (Khel Khel Mein) - raag.fm.mp3",
+          "title": "Ek Main Aur Ek Tu (Khel Khel Mein) Raag.Fm",
+          "path": "music/Old is Gold/Ek Main Aur Ek Tu (Khel Khel Mein) - raag.fm.mp3"
+        },
+        {
+          "id": 26,
+          "folder": "Old is Gold",
+          "filename": "Goriya Kahan Tera Des Re.mp3",
+          "title": "Goriya Kahan Tera Des Re",
+          "path": "music/Old is Gold/Goriya Kahan Tera Des Re.mp3"
+        },
+        {
+          "id": 27,
           "folder": "Old is Gold",
           "filename": "Ham Hain Rahi Pyar Ke - raag.fm.mp3",
           "title": "Ham Hain Rahi Pyar Ke Raag.Fm",
           "path": "music/Old is Gold/Ham Hain Rahi Pyar Ke - raag.fm.mp3"
         },
         {
-          "id": 22,
+          "id": 28,
+          "folder": "Old is Gold",
+          "filename": "Haye Re Haye Tera Ghunghta (Dhongee) - raag.fm.mp3",
+          "title": "Haye Re Haye Tera Ghunghta (Dhongee) Raag.Fm",
+          "path": "music/Old is Gold/Haye Re Haye Tera Ghunghta (Dhongee) - raag.fm.mp3"
+        },
+        {
+          "id": 29,
+          "folder": "Old is Gold",
+          "filename": "Humko To Yara Hai Teri Yari (Hum Kisise Kum Naheen) - raag.fm.mp3",
+          "title": "Humko To Yara Hai Teri Yari (Hum Kisise Kum Naheen) Raag.Fm",
+          "path": "music/Old is Gold/Humko To Yara Hai Teri Yari (Hum Kisise Kum Naheen) - raag.fm.mp3"
+        },
+        {
+          "id": 30,
           "folder": "Old is Gold",
           "filename": "Husn Pahadon Ka.mp3",
           "title": "Husn Pahadon Ka",
           "path": "music/Old is Gold/Husn Pahadon Ka.mp3"
         },
         {
-          "id": 23,
+          "id": 31,
+          "folder": "Old is Gold",
+          "filename": "Jab Chali Thandi Hawa - raag.fm.mp3",
+          "title": "Jab Chali Thandi Hawa Raag.Fm",
+          "path": "music/Old is Gold/Jab Chali Thandi Hawa - raag.fm.mp3"
+        },
+        {
+          "id": 32,
           "folder": "Old is Gold",
           "filename": "Jai Jai Shiv Shankar - raag.fm.mp3",
           "title": "Jai Jai Shiv Shankar Raag.Fm",
           "path": "music/Old is Gold/Jai Jai Shiv Shankar - raag.fm.mp3"
         },
         {
-          "id": 24,
+          "id": 33,
+          "folder": "Old is Gold",
+          "filename": "Khullam Khulla Pyar Karenge (Khel Khel Mein) - raag.fm.mp3",
+          "title": "Khullam Khulla Pyar Karenge (Khel Khel Mein) Raag.Fm",
+          "path": "music/Old is Gold/Khullam Khulla Pyar Karenge (Khel Khel Mein) - raag.fm.mp3"
+        },
+        {
+          "id": 34,
+          "folder": "Old is Gold",
+          "filename": "Kitna Pyara Wada Hai.mp3",
+          "title": "Kitna Pyara Wada Hai",
+          "path": "music/Old is Gold/Kitna Pyara Wada Hai.mp3"
+        },
+        {
+          "id": 35,
+          "folder": "Old is Gold",
+          "filename": "Lekar Hum Diwana Dil (Yaadon Ki Baaraat) - raag.fm.mp3",
+          "title": "Lekar Hum Diwana Dil (Yaadon Ki Baaraat) Raag.Fm",
+          "path": "music/Old is Gold/Lekar Hum Diwana Dil (Yaadon Ki Baaraat) - raag.fm.mp3"
+        },
+        {
+          "id": 36,
           "folder": "Old is Gold",
           "filename": "Mere Sang Sang Aaya Teri Yaadon Ka Mela - raag.fm.mp3",
           "title": "Mere Sang Sang Aaya Teri Yaadon Ka Mela Raag.Fm",
           "path": "music/Old is Gold/Mere Sang Sang Aaya Teri Yaadon Ka Mela - raag.fm.mp3"
         },
         {
-          "id": 25,
+          "id": 37,
+          "folder": "Old is Gold",
+          "filename": "O Mere Sona Re Sona Re - raag.fm.mp3",
+          "title": "O Mere Sona Re Sona Re Raag.Fm",
+          "path": "music/Old is Gold/O Mere Sona Re Sona Re - raag.fm.mp3"
+        },
+        {
+          "id": 38,
+          "folder": "Old is Gold",
+          "filename": "Piya Tu Ab To Aaja.mp3",
+          "title": "Piya Tu Ab To Aaja",
+          "path": "music/Old is Gold/Piya Tu Ab To Aaja.mp3"
+        },
+        {
+          "id": 39,
           "folder": "Old is Gold",
           "filename": "Sun Sahiba Sun.mp3",
           "title": "Sun Sahiba Sun",
           "path": "music/Old is Gold/Sun Sahiba Sun.mp3"
         },
         {
-          "id": 26,
+          "id": 40,
           "folder": "Old is Gold",
           "filename": "Sunja Aa Thandi Hawa - raag.fm.mp3",
           "title": "Sunja Aa Thandi Hawa Raag.Fm",
           "path": "music/Old is Gold/Sunja Aa Thandi Hawa - raag.fm.mp3"
         },
         {
-          "id": 27,
+          "id": 41,
           "folder": "Old is Gold",
           "filename": "Tujhe Bulayen Yeh Meri Bahen.mp3",
           "title": "Tujhe Bulayen Yeh Meri Bahen",
           "path": "music/Old is Gold/Tujhe Bulayen Yeh Meri Bahen.mp3"
         },
         {
-          "id": 28,
+          "id": 42,
           "folder": "Old is Gold",
           "filename": "Tujhe Jeevan Ki Dor Se - raag.fm.mp3",
           "title": "Tujhe Jeevan Ki Dor Se Raag.Fm",
           "path": "music/Old is Gold/Tujhe Jeevan Ki Dor Se - raag.fm.mp3"
         },
         {
-          "id": 29,
+          "id": 43,
           "folder": "Old is Gold",
           "filename": "Tumhari Nazar Kyon Khafa Ho Gayi - raag.fm.mp3",
           "title": "Tumhari Nazar Kyon Khafa Ho Gayi Raag.Fm",
           "path": "music/Old is Gold/Tumhari Nazar Kyon Khafa Ho Gayi - raag.fm.mp3"
         },
         {
-          "id": 30,
+          "id": 44,
+          "folder": "Old is Gold",
+          "filename": "Uden Jab Jab Zulfen Teri (Naya Daur) - raag.fm.mp3",
+          "title": "Uden Jab Jab Zulfen Teri (Naya Daur) Raag.Fm",
+          "path": "music/Old is Gold/Uden Jab Jab Zulfen Teri (Naya Daur) - raag.fm.mp3"
+        },
+        {
+          "id": 45,
+          "folder": "Old is Gold",
+          "filename": "Ye Ladka Hay Allah Kaisa Hai Diwana (Hum Kisise Kum Naheen) - raag.fm.mp3",
+          "title": "Ye Ladka Hay Allah Kaisa Hai Diwana (Hum Kisise Kum Naheen) Raag.Fm",
+          "path": "music/Old is Gold/Ye Ladka Hay Allah Kaisa Hai Diwana (Hum Kisise Kum Naheen) - raag.fm.mp3"
+        },
+        {
+          "id": 46,
           "folder": "Old is Gold",
           "filename": "Yeh Ankhen Dekh Kar.mp3",
           "title": "Yeh Ankhen Dekh Kar",
           "path": "music/Old is Gold/Yeh Ankhen Dekh Kar.mp3"
         },
         {
-          "id": 31,
+          "id": 47,
           "folder": "Old is Gold",
           "filename": "Zindagi Ke Safar Mein - raag.fm.mp3",
           "title": "Zindagi Ke Safar Mein Raag.Fm",
@@ -242,28 +354,28 @@
       "label": "Trikal Sandhya",
       "tracks": [
         {
-          "id": 32,
+          "id": 48,
           "folder": "Trikal Sandhya",
           "filename": "01_Track.mp3",
           "title": "Track 01",
           "path": "music/Trikal Sandhya/01_Track.mp3"
         },
         {
-          "id": 33,
+          "id": 49,
           "folder": "Trikal Sandhya",
           "filename": "02_Track.mp3",
           "title": "Track 02",
           "path": "music/Trikal Sandhya/02_Track.mp3"
         },
         {
-          "id": 34,
+          "id": 50,
           "folder": "Trikal Sandhya",
           "filename": "03_Track.mp3",
           "title": "Track 03",
           "path": "music/Trikal Sandhya/03_Track.mp3"
         },
         {
-          "id": 35,
+          "id": 51,
           "folder": "Trikal Sandhya",
           "filename": "04_Track.mp3",
           "title": "Track 04",
@@ -276,147 +388,147 @@
       "label": "Devotional",
       "tracks": [
         {
-          "id": 36,
+          "id": 52,
           "folder": "devotional",
           "filename": "Abhale Thi Utari Maa - Hema Desai.mp3",
           "title": "Abhale Thi Utari Maa Hema Desai",
           "path": "music/devotional/Abhale Thi Utari Maa - Hema Desai.mp3"
         },
         {
-          "id": 37,
+          "id": 53,
           "folder": "devotional",
           "filename": "Ame Mahiyara re  - Narsnih Mehta.mp3",
           "title": "Ame Mahiyara Re Narsnih Mehta",
           "path": "music/devotional/Ame Mahiyara re  - Narsnih Mehta.mp3"
         },
         {
-          "id": 38,
+          "id": 54,
           "folder": "devotional",
           "filename": "Bajrang Baan.mp3",
           "title": "Bajrang Baan",
           "path": "music/devotional/Bajrang Baan.mp3"
         },
         {
-          "id": 39,
+          "id": 55,
           "folder": "devotional",
           "filename": "Dhuni Re Dhakhavi - LO-FI Version.mp3",
           "title": "Dhuni Re Dhakhavi LO FI Version",
           "path": "music/devotional/Dhuni Re Dhakhavi - LO-FI Version.mp3"
         },
         {
-          "id": 40,
+          "id": 56,
           "folder": "devotional",
           "filename": "Hamuman Vandana.mp3",
           "title": "Hamuman Vandana",
           "path": "music/devotional/Hamuman Vandana.mp3"
         },
         {
-          "id": 41,
+          "id": 57,
           "folder": "devotional",
           "filename": "Hanuman Chalisa.mp3",
           "title": "Hanuman Chalisa",
           "path": "music/devotional/Hanuman Chalisa.mp3"
         },
         {
-          "id": 42,
+          "id": 58,
           "folder": "devotional",
           "filename": "Jay adhya Shakti.mp3",
           "title": "Jay Adhya Shakti",
           "path": "music/devotional/Jay adhya Shakti.mp3"
         },
         {
-          "id": 43,
+          "id": 59,
           "folder": "devotional",
           "filename": "Jevo Gano Tevo Tamaro-Mataji Stuti.mp3",
           "title": "Jevo Gano Tevo Tamaro Mataji Stuti",
           "path": "music/devotional/Jevo Gano Tevo Tamaro-Mataji Stuti.mp3"
         },
         {
-          "id": 44,
+          "id": 60,
           "folder": "devotional",
           "filename": "Kasumbi no rang - Zaverchand Meghani.mp3",
           "title": "Kasumbi No Rang Zaverchand Meghani",
           "path": "music/devotional/Kasumbi no rang - Zaverchand Meghani.mp3"
         },
         {
-          "id": 45,
+          "id": 61,
           "folder": "devotional",
           "filename": "Lunawada Song.mp3",
           "title": "Lunawada Song",
           "path": "music/devotional/Lunawada Song.mp3"
         },
         {
-          "id": 46,
+          "id": 62,
           "folder": "devotional",
           "filename": "Maae Garbo Koravyo - Hema Desai.mp3",
           "title": "Maae Garbo Koravyo Hema Desai",
           "path": "music/devotional/Maae Garbo Koravyo - Hema Desai.mp3"
         },
         {
-          "id": 47,
+          "id": 63,
           "folder": "devotional",
           "filename": "Madi Taru Kanku Kharyu-Asha Bhosle.mp3",
           "title": "Madi Taru Kanku Kharyu Asha Bhosle",
           "path": "music/devotional/Madi Taru Kanku Kharyu-Asha Bhosle.mp3"
         },
         {
-          "id": 48,
+          "id": 64,
           "folder": "devotional",
           "filename": "Mune Ekli Jani Ne Kane Chhedi Re.mp3",
           "title": "Mune Ekli Jani Ne Kane Chhedi Re",
           "path": "music/devotional/Mune Ekli Jani Ne Kane Chhedi Re.mp3"
         },
         {
-          "id": 49,
+          "id": 65,
           "folder": "devotional",
           "filename": "Mune gamto kanudo.mp3",
           "title": "Mune Gamto Kanudo",
           "path": "music/devotional/Mune gamto kanudo.mp3"
         },
         {
-          "id": 50,
+          "id": 66,
           "folder": "devotional",
           "filename": "Pratham Pehla - Ganesh Bhajan.mp3",
           "title": "Pratham Pehla Ganesh Bhajan",
           "path": "music/devotional/Pratham Pehla - Ganesh Bhajan.mp3"
         },
         {
-          "id": 51,
+          "id": 67,
           "folder": "devotional",
           "filename": "Ramraksha Stotram.mp3",
           "title": "Ramraksha Stotram",
           "path": "music/devotional/Ramraksha Stotram.mp3"
         },
         {
-          "id": 52,
+          "id": 68,
           "folder": "devotional",
           "filename": "Tahuko Hemant Chauhan.mp3",
           "title": "Tahuko Hemant Chauhan",
           "path": "music/devotional/Tahuko Hemant Chauhan.mp3"
         },
         {
-          "id": 53,
+          "id": 69,
           "folder": "devotional",
           "filename": "Tara Dukh Ne Khankheri Nakh-original.mp3",
           "title": "Tara Dukh Ne Khankheri Nakh Original",
           "path": "music/devotional/Tara Dukh Ne Khankheri Nakh-original.mp3"
         },
         {
-          "id": 54,
+          "id": 70,
           "folder": "devotional",
           "filename": "Tara Dukh Ne Khankheri Nakh.mp3",
           "title": "Tara Dukh Ne Khankheri Nakh",
           "path": "music/devotional/Tara Dukh Ne Khankheri Nakh.mp3"
         },
         {
-          "id": 55,
+          "id": 71,
           "folder": "devotional",
           "filename": "દુધે તે ભરી તલાવડી  Asha Bhosle.mp3",
           "title": "દુધે તે ભરી તલાવડી Asha Bhosle",
           "path": "music/devotional/દુધે તે ભરી તલાવડી  Asha Bhosle.mp3"
         },
         {
-          "id": 56,
+          "id": 72,
           "folder": "devotional",
           "filename": "મેરુ તો ડગે - Meru To Dage.mp3",
           "title": "મેરુ તો ડગે Meru To Dage",
