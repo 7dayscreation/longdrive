@@ -6,23 +6,28 @@
   --ink:#f4f1ff;
   --ink-soft:rgba(244,241,255,.78);
   --ink-faint:rgba(244,241,255,.58);
-  --glass:rgba(255,255,255,.13);
+  --glass:rgba(255,255,255,.12);
   --glass-strong:rgba(255,255,255,.2);
-  --line:rgba(255,255,255,.22);
+  --line:rgba(255,255,255,.2);
   --accent:#cfc8ff;
   --accent-deep:#7b72c9;
   --card-w:136px;
   --card-h:204px;
   --art-h:132px;
-  --nav-h:64px;
-  --pill-h:84px; /* approx pill height; content padding clears it */
-  --pill-gap:12px;
+  --nav-h:62px;
+  --pill-h:66px;
+  --pill-gap:8px;
+  --topbar-h:64px;
   --radius:18px;
   --shadow:0 22px 44px rgba(10,6,40,.38);
   font-weight:400;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;overflow-x:clip}
+html{scroll-behavior:smooth;overflow-x:clip;scrollbar-width:thin;scrollbar-color:rgba(207,200,255,.32) transparent}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(207,200,255,.28);border-radius:99px}
+::-webkit-scrollbar-thumb:hover{background:rgba(207,200,255,.48)}
 body{
   margin:0;
   font-family:"Satoshi","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -52,11 +57,17 @@ svg.stroke-icon{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:roun
   background:radial-gradient(60% 42% at 50% 0%,rgba(255,255,255,.16),transparent 70%);
 }
 
+/* Desktop Topbar (hidden on mobile/tablet) */
+.topbar{display:none}
+
 .app{
   --app-pad:14px;
-  max-width:1180px;margin:0 auto;
+  max-width:1240px;margin:0 auto;
   padding:env(safe-area-inset-top) var(--app-pad)
-    calc(var(--nav-h) + var(--pill-h,84px) + 34px + env(safe-area-inset-bottom));
+    calc(var(--nav-h) + var(--pill-h) + 28px + env(safe-area-inset-bottom));
+}
+body.view-playing .app{
+  padding-bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
 }
 .view{display:none}
 .view.is-active{display:block;animation:viewIn .35s ease}
@@ -396,60 +407,71 @@ input[type="range"]::-moz-range-thumb{
   box-shadow:0 4px 12px rgba(10,6,40,.45);
 }
 
-/* ── Glass pill player ────────────────────────────── */
+/* ── Responsive Player Bar (Mobile: minimal left info+progress + right Play, Desktop: docked bar) ── */
 .pill{
-  position:fixed;left:50%;transform:translateX(-50%);
+  position:fixed;left:10px;right:10px;
   bottom:calc(var(--nav-h) + var(--pill-gap) + env(safe-area-inset-bottom));
-  width:min(960px,calc(100vw - 24px));z-index:40;
-  display:flex;align-items:center;gap:6px;
-  /* Near-opaque on purpose: the old 15%-white glass let track-list text
-     show through and overlap the pill's own text. Purple glass feel is
-     kept with the gradient + blur, but nothing behind reads through. */
-  background:linear-gradient(180deg,rgba(74,63,150,.97),rgba(35,27,88,.98));
-  border:1px solid rgba(255,255,255,.38);
-  border-radius:999px;padding:9px 12px;
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  box-shadow:0 18px 42px rgba(10,6,40,.42);
-  transition:padding .3s ease;
+  z-index:40;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:linear-gradient(135deg,rgba(56,46,126,.96),rgba(24,19,68,.98));
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:16px;padding:10px 12px 16px 14px;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  box-shadow:0 16px 36px rgba(8,5,32,.48);
+  transition:transform .25s ease,opacity .25s ease;
 }
-.pill-btn{
-  position:relative;flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;
-  border-radius:50%;color:#fff;transition:background .2s,transform .15s,color .2s;
-}
-.pill-btn svg{width:21px;height:21px}
-.pill-btn:active{transform:scale(.9)}
-.pill-btn.is-on{background:rgba(255,255,255,.24)}
-.pill-btn.liked{color:#ff9ec4}
-.pill-play{background:#f4f1ff;color:#241d5e;box-shadow:0 8px 22px rgba(10,6,40,.35)}
-.pill-play svg{width:22px;height:22px}
+body.view-playing .pill{display:none!important}
 .pill-mini{
   flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer;
-  background:rgba(13,9,40,.88);border-radius:999px;padding:6px 14px 8px 6px;
 }
 .pill-thumb{
-  width:38px;height:38px;flex:0 0 38px;border-radius:10px;
-  display:grid;place-items:center;font-size:12px;font-weight:500;color:#fff;
+  display:none;
+  width:40px;height:40px;flex:0 0 40px;border-radius:10px;
+  place-items:center;font-size:12px;font-weight:500;color:#fff;
+  box-shadow:0 6px 14px rgba(10,6,40,.32);
 }
 .pill-main{flex:1;min-width:0}
 .pill-main b{
-  display:block;font-weight:500;font-size:13px;line-height:1.25;
+  display:block;font-weight:500;font-size:14px;line-height:1.25;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .pill-main span{
-  display:block;font-size:11px;color:rgba(255,255,255,.66);
+  display:block;font-size:11.5px;color:rgba(255,255,255,.68);margin-top:2px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+.pill-center{display:flex;align-items:center;flex:0 0 auto}
+.pill-controls{display:flex;align-items:center;gap:2px}
+.pill-btn{
+  position:relative;flex:0 0 auto;width:38px;height:38px;display:grid;place-items:center;
+  border-radius:50%;color:#fff;transition:background .2s,transform .15s,color .2s;
+}
+#btn-pill-prev,#btn-pill-next{display:none}
+.pill-btn svg{width:19px;height:19px}
+.pill-btn:active{transform:scale(.9)}
+.pill-btn.is-on{background:rgba(255,255,255,.22);color:#fff}
+.pill-btn.liked{color:#ff9ec4}
+.pill-play{
+  width:44px;height:44px;
+  background:#f4f1ff;color:#241d5e;box-shadow:0 6px 18px rgba(10,6,40,.35);
+}
+.pill-play svg{width:22px;height:22px}
+
+/* Mobile: smooth continuous progress bar on the left side under song name */
+.pill-progress-row{
+  position:absolute;left:14px;right:68px;bottom:4px;height:12px;
+  display:flex;align-items:center;pointer-events:auto;
+}
 .road-progress{
-  position:relative;height:14px;margin-top:2px;cursor:pointer;touch-action:none;
+  position:relative;width:100%;height:12px;cursor:pointer;touch-action:none;
 }
 .road-progress::before{
   content:"";position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);
-  border-radius:99px;
-  background:repeating-linear-gradient(90deg,rgba(255,255,255,.34) 0 10px,transparent 10px 17px);
+  border-radius:99px;background:rgba(255,255,255,.2);
 }
 .road-progress i{
   position:absolute;left:0;top:50%;height:3px;width:0;transform:translateY(-50%);
-  border-radius:99px;background:var(--accent);pointer-events:none;
+  border-radius:99px;background:var(--accent);box-shadow:0 0 8px rgba(207,200,255,.5);
+  pointer-events:none;
 }
 .road-progress::after{
   content:"";position:absolute;top:50%;left:var(--head,0%);width:11px;height:11px;border-radius:50%;
@@ -457,20 +479,22 @@ input[type="range"]::-moz-range-thumb{
   opacity:0;transition:opacity .2s;pointer-events:none;
 }
 .road-progress:hover::after,.road-progress:focus-visible::after,.road-progress.scrubbing::after{opacity:1}
-.pill-time{font-size:11px;color:rgba(255,255,255,.7);flex:0 0 auto;font-variant-numeric:tabular-nums}
 
-/* ── Bottom nav ───────────────────────────────────── */
+.pill-extra,.pill-time,.pill-duration,.pill-right{display:none}
+.pill-time{font-size:11px;color:rgba(255,255,255,.68);flex:0 0 auto;font-variant-numeric:tabular-nums}
+
+/* ── Bottom nav (Mobile / Tablet) ─────────────────── */
 .bottom-nav{
   position:fixed;left:0;right:0;bottom:0;z-index:39;
   height:calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding-bottom:env(safe-area-inset-bottom);
   display:flex;justify-content:space-around;align-items:stretch;
-  background:rgba(19,14,50,.97);border-top:1px solid rgba(255,255,255,.2);
+  background:rgba(19,14,50,.96);border-top:1px solid rgba(255,255,255,.16);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
 }
 .nav-btn{
   flex:1;max-width:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-size:11px;font-weight:500;color:rgba(255,255,255,.62);
+  font-size:11px;font-weight:500;color:rgba(255,255,255,.58);
   transition:color .2s,background .2s;
 }
 .nav-btn svg{width:21px;height:21px}
@@ -482,12 +506,16 @@ input[type="range"]::-moz-range-thumb{
   -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
 }
 .sheet{
-  position:fixed;left:50%;bottom:calc(var(--nav-h) + 92px + env(safe-area-inset-bottom));
+  position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--pill-h) + 20px + env(safe-area-inset-bottom));
   transform:translateX(-50%);z-index:51;width:min(520px,calc(100vw - 28px));
-  background:rgba(43,35,104,.98);border:1px solid rgba(255,255,255,.34);
+  background:rgba(43,35,104,.98);border:1px solid rgba(255,255,255,.3);
   border-radius:20px;padding:18px;box-shadow:var(--shadow);
   -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
   animation:sheetIn .3s cubic-bezier(.2,.8,.25,1);
+  max-height:calc(100dvh - var(--nav-h) - var(--pill-h) - 80px);overflow-y:auto;
+}
+body.view-playing .sheet{
+  bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));
 }
 @keyframes sheetIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
@@ -497,153 +525,56 @@ input[type="range"]::-moz-range-thumb{
   display:grid;place-items:center;font-size:14px;
 }
 .sheet .preset-row{margin-bottom:2px}
-.toast{
-  /* Toast sits at the TOP: at the bottom it covered the Playing chips
-     and the pill. Top is always clear of controls. */
-  position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));
-  transform:translate(-50%,-16px);z-index:60;max-width:min(440px,calc(100vw - 40px));
-  background:rgba(244,241,255,.96);color:#241d5e;font-weight:500;font-size:14px;
-  border-radius:22px;padding:12px 20px;box-shadow:0 16px 38px rgba(10,6,40,.42);
-  opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;text-align:center;
-}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-
-/* ── Drive Mode ───────────────────────────────────── */
-body.drive .home-list{display:none}
-body.drive .hero{padding-top:6vh}
-body.drive .coverflow{height:calc(var(--card-h) + 64px)}
-body.drive .pill{padding:15px 16px}
-body.drive .pill-btn{width:56px;height:56px}
-body.drive .pill-btn svg{width:27px;height:27px}
-body.drive .pill-thumb{width:46px;height:46px;flex-basis:46px}
-body.drive .pill-main b{font-size:15px}
-body.drive .tagline{font-size:16px}
-
-/* Small phones: keep pill usable */
-@media (max-width:430px){
-  .pill{gap:2px;padding:8px 9px}
-  .pill-btn{width:40px;height:40px}
-  .pill-extra{display:none}
-  .pill-time{display:none}
-  body.drive .pill{gap:2px;padding:12px 10px}
-  body.drive .pill-btn{width:48px;height:48px}
-  body.drive .pill-thumb{width:40px;height:40px;flex-basis:40px}
-  body.drive .pill-main b{font-size:13px}
-}
-
-/* ── Tablet ───────────────────────────────────────── */
-@media (min-width:640px){
-  :root{--card-w:158px;--card-h:228px;--art-h:152px}
-  .cf-mono{font-size:40px}
-  .library-grid{grid-template-columns:repeat(3,1fr)}
-  .app{--app-pad:22px}
-}
-
-/* ── Desktop: designed two-column layout ──────────── */
-@media (min-width:1024px){
-  :root{--card-w:196px;--card-h:272px;--art-h:186px}
-  .app{--app-pad:34px}
-  .home-grid{
-    display:grid;grid-template-columns:minmax(520px,1.05fr) minmax(420px,.95fr);
-    gap:44px;align-items:start;
-  }
-  .hero{
-    position:sticky;top:0;padding-top:34px;
-    min-height:calc(100vh - var(--nav-h) - 120px);
-    display:flex;flex-direction:column;justify-content:center;
-  }
-  .wordmark{font-size:20px}
-  .disc-icon{width:28px;height:28px;flex-basis:28px}
-  .drive-toggle{font-size:11px;padding:10px 15px}
-  .cf-mono{font-size:48px}
-  .cf-card b{font-size:16px;margin-top:13px}
-  .cf-card span{font-size:12px}
-  .tagline{font-size:16px;margin-top:10px}
-  .home-list{padding-top:34px;padding-bottom:10px}
-  .list-head h1{font-size:27px}
-  .track-row{padding:14px 12px}
-  .page{padding-top:38px}
-  .page-title{font-size:36px}
-  .library-grid{grid-template-columns:repeat(3,1fr);gap:16px}
-  .lib-art{height:110px}
-  .playing-page{max-width:640px}
-  .np-art{width:340px}
-  .np-title{font-size:31px}
-  body.drive .home-grid{grid-template-columns:minmax(0,980px);justify-content:center}
-  body.drive .hero{min-height:calc(100vh - var(--nav-h) - 150px)}
-}
-
-/* Hover states only where a real pointer exists */
-@media (hover:hover) and (pointer:fine){
-  .cf-card:hover{border-color:rgba(255,255,255,.75)}
-  .track-row:hover{background:rgba(255,255,255,.1)}
-  .track-row.is-active:hover{background:rgba(255,255,255,.16)}
-  .chip-btn:hover,.preset-btn:hover{background:rgba(255,255,255,.24)}
-  .preset-btn.active:hover{background:#fff}
-  .lib-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.18)}
-  .nav-btn:hover{color:#fff;background:rgba(255,255,255,.07)}
-  .pill-btn:hover{background:rgba(255,255,255,.2)}
-  .pill-play:hover{background:#fff}
-  .ctl-btn:hover{background:rgba(255,255,255,.14);color:#fff}
-  .heart-btn:hover{background:rgba(255,255,255,.12);color:#ffb9d2}
-  .wide-btn:hover{opacity:.92}
-  .drive-toggle:hover{background:rgba(255,255,255,.24)}
-  .drive-toggle.on:hover{background:#fff}
-}
-
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
-
-/* ════════════════════════════════════════════════════════════════════════
-   FIX PASS — 25 Dec 2026 audit (footer overlap, Playing screen, Drive
-   Mode gap, coverflow clipping, small phones). Purple Coverflow identity
-   unchanged; these rules only fix layout/opacity/spacing.
-   ════════════════════════════════════════════════════════════════════════ */
-
-/* Side coverflow cards: title/count were clipped behind the centre card
-   and overlapped each other. Only the centre card shows text; side cards
-   show their monogram cleanly. Tap a side card to centre it. */
-.cf-card.is-side b,.cf-card.is-side span{visibility:hidden}
-.cf-card.is-side{opacity:.92}
-
-/* Sheet note + disabled EQ presets (phones) */
 .sheet-note{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--ink-soft)}
 .preset-btn.is-disabled,.preset-btn:disabled{opacity:.38;cursor:not-allowed}
 .preset-btn.is-disabled:active{transform:none}
 
-/* Playing: title wraps cleanly, chips never crowd */
+/* Toast: sits cleanly above the player bar on mobile (never covers header) */
+.toast{
+  position:fixed;left:50%;
+  bottom:calc(var(--nav-h) + var(--pill-h) + 16px + env(safe-area-inset-bottom));
+  transform:translate(-50%,12px);z-index:60;max-width:min(420px,calc(100vw - 32px));
+  background:rgba(244,241,255,.96);color:#241d5e;font-weight:500;font-size:13.5px;
+  border-radius:14px;padding:10px 18px;box-shadow:0 14px 34px rgba(10,6,40,.45);
+  opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;text-align:center;
+}
+body.view-playing .toast{
+  bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ── Coverflow & Now Playing polish ───────────────── */
+.cf-card.is-side b,.cf-card.is-side span{visibility:hidden}
+.cf-card.is-side{opacity:.92}
 .np-title{overflow-wrap:break-word}
 .np-row .chip-btn{white-space:nowrap}
 
-/* Drive Mode: fill the screen instead of a huge empty gap */
-body.drive{--card-w:158px;--card-h:236px;--art-h:158px;--pill-h:96px}
+/* ── Drive Mode ───────────────────────────────────── */
+body.drive{--card-w:158px;--card-h:236px;--art-h:158px;--pill-h:78px}
+body.drive .home-list{display:none}
 body.drive .hero{
   min-height:calc(100dvh - var(--nav-h) - var(--pill-h) - 44px - env(safe-area-inset-bottom));
   display:flex;flex-direction:column;justify-content:center;padding-top:8px;
 }
+body.drive .coverflow{height:calc(var(--card-h) + 54px)}
 body.drive .cf-mono{font-size:42px}
+body.drive .tagline{font-size:16px}
+body.drive .pill{padding:12px 12px 18px 14px}
+body.drive .pill-progress-row{right:76px}
+body.drive .pill-btn{width:46px;height:46px}
+body.drive .pill-btn svg{width:23px;height:23px}
+body.drive .pill-play{width:50px;height:50px}
+body.drive .pill-play svg{width:25px;height:25px}
+body.drive .pill-thumb{width:44px;height:44px;flex-basis:44px}
+body.drive .pill-main b{font-size:15px}
 
-/* Phones: compact pill — title gets real width.
-   Shuffle/like/repeat leave the pill (they live on the Playing screen);
-   prev / play / next + thumb + title + progress stay. */
+.drive-now{display:none;text-align:center;margin-top:24px;padding:0 24px}
+body.drive .drive-now{display:block}
+.drive-now b{display:block;font-size:22px;font-weight:500;line-height:1.3;overflow-wrap:break-word}
+.drive-now span{display:block;margin-top:4px;font-size:14px;color:var(--ink-soft)}
+
+/* ── Mobile tweaks (< 600px) ──────────────────────── */
 @media (max-width:600px){
-  :root{--pill-h:70px}
-  .pill{gap:2px;padding:7px 8px;width:calc(100vw - 16px)}
-  .pill-btn{width:40px;height:40px}
-  .pill-btn svg{width:19px;height:19px}
-  .pill-extra,#btn-pill-shuffle,.pill-time{display:none}
-  .pill-mini{gap:8px;padding:4px 12px 6px 4px}
-  .pill-thumb{width:36px;height:36px;flex-basis:36px}
-  .pill-main b{font-size:13.5px}
-  body.drive{--pill-h:88px}
-  body.drive .pill{padding:11px 10px}
-  body.drive .pill-btn{width:52px;height:52px}
-  body.drive .pill-btn svg{width:25px;height:25px}
-  body.drive .pill-thumb{width:44px;height:44px;flex-basis:44px}
-  body.drive .pill-main b{font-size:15px}
-  /* Playing screen fits above the pill: smaller art, tighter rhythm,
-     chips in a clean 2x2 grid, volume visible without scrolling */
   .playing-page{padding-top:14px}
   .np-art{width:min(232px,60vw);margin:2px auto 14px}
   .np-mono{font-size:58px}
@@ -657,13 +588,10 @@ body.drive .cf-mono{font-size:42px}
   }
   .np-row .chip-btn{justify-content:center;padding:10px 8px}
   .np-volume{max-width:380px}
-  .sheet{bottom:calc(var(--nav-h) + var(--pill-h) + 22px + env(safe-area-inset-bottom));
-    max-height:calc(100dvh - var(--nav-h) - var(--pill-h) - 90px);overflow-y:auto}
   .list-head h1{font-size:20px}
   .shortcut-grid{grid-template-columns:1fr}
+  .empty-state{padding:26px 20px}
 }
-
-/* Short phones (e.g. 360x740): Playing still fits above the pill */
 @media (max-width:600px) and (max-height:780px){
   .np-art{width:min(196px,52vw);margin-bottom:12px}
   .np-mono{font-size:46px}
@@ -675,18 +603,169 @@ body.drive .cf-mono{font-size:42px}
   body.drive{--card-w:142px;--card-h:212px;--art-h:140px}
 }
 
-/* Desktop Drive Mode: bigger cards, centred, no empty column */
-@media (min-width:1024px){
-  body.drive{--card-w:216px;--card-h:296px;--art-h:202px}
-  body.drive .cf-mono{font-size:54px}
-  body.drive .hero{min-height:calc(100dvh - var(--nav-h) - 170px)}
+/* ── Tablet (640px - 1023px) ──────────────────────── */
+@media (min-width:640px){
+  :root{--card-w:158px;--card-h:228px;--art-h:152px}
+  .cf-mono{font-size:40px}
+  .library-grid{grid-template-columns:repeat(3,1fr)}
+  .app{--app-pad:22px}
+  .pill{left:16px;right:16px}
 }
 
-/* Drive Mode now-playing line: fills the space, readable at a glance */
-.drive-now{display:none;text-align:center;margin-top:26px;padding:0 24px}
-body.drive .drive-now{display:block}
-.drive-now b{display:block;font-size:22px;font-weight:500;line-height:1.3;overflow-wrap:break-word}
-.drive-now span{display:block;margin-top:4px;font-size:14px;color:var(--ink-soft)}
-@media (min-width:1024px){.drive-now b{font-size:27px}}
+/* ── Desktop Web UI (>= 1024px) ───────────────────── */
+@media (min-width:1024px){
+  :root{
+    --card-w:196px;--card-h:272px;--art-h:186px;
+    --pill-h:84px;--nav-h:0px;
+  }
 
-@media (max-width:600px){.empty-state{padding:26px 20px}}
+  /* Desktop Top Navigation Bar */
+  .topbar{
+    display:block;position:sticky;top:0;z-index:45;
+    height:var(--topbar-h);
+    background:rgba(19,14,52,.84);
+    border-bottom:1px solid rgba(255,255,255,.12);
+    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  }
+  .topbar-inner{
+    max-width:1240px;height:100%;margin:0 auto;padding:0 34px;
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+  }
+  .topbar .wordmark{font-size:19px}
+  .topbar .disc-icon{width:26px;height:26px;flex-basis:26px}
+  .top-nav{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);
+    border-radius:999px;padding:4px;
+  }
+  .top-nav-btn{
+    padding:8px 18px;border-radius:999px;font-size:13.5px;font-weight:500;
+    color:rgba(244,241,255,.72);transition:background .2s,color .2s;
+  }
+  .top-nav-btn.is-active{background:#f4f1ff;color:#241d5e}
+  .topbar-drive{position:static;transform:none;font-size:11px;padding:9px 16px}
+  .topbar-drive:active{transform:scale(.96)}
+
+  /* Hide mobile-only header & bottom nav on desktop */
+  .hero-top,.bottom-nav{display:none}
+
+  .app{
+    --app-pad:34px;
+    padding:20px var(--app-pad) calc(var(--pill-h) + 34px);
+  }
+  body.view-playing .app{padding-bottom:44px}
+
+  .home-grid{
+    display:grid;grid-template-columns:minmax(500px,1.02fr) minmax(420px,.98fr);
+    gap:44px;align-items:start;
+  }
+  .hero{
+    position:sticky;top:calc(var(--topbar-h) + 18px);padding-top:12px;
+    min-height:calc(100dvh - var(--topbar-h) - var(--pill-h) - 60px);
+    display:flex;flex-direction:column;justify-content:center;
+  }
+  .cf-mono{font-size:48px}
+  .cf-card b{font-size:16px;margin-top:13px}
+  .cf-card span{font-size:12px}
+  .tagline{font-size:16px;margin-top:10px}
+  .home-list{padding-top:12px;padding-bottom:10px}
+  .list-head h1{font-size:27px}
+  .track-row{padding:13px 12px}
+
+  /* Wide Desktop Pages (Library & Settings) */
+  .page{max-width:1080px;padding-top:24px}
+  .page-title{font-size:34px}
+  .library-grid{grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:20px}
+  .lib-art{height:96px}
+  .library-panels{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:start}
+  .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .settings-grid .panel{margin-bottom:0;height:100%}
+
+  /* Desktop Now Playing */
+  .playing-page{max-width:620px;padding-top:18px}
+  .np-art{width:280px;margin-bottom:18px}
+  .np-title{font-size:29px}
+
+  /* Desktop Docked Footer Player Bar (full-width, 3-zone, smooth progress) */
+  .pill{
+    left:0;right:0;bottom:0;width:100%;height:var(--pill-h);
+    border-radius:0;border:0;border-top:1px solid rgba(255,255,255,.16);
+    background:rgba(18,14,52,.94);
+    padding:0 28px;gap:16px;
+    box-shadow:0 -10px 32px rgba(8,5,32,.38);
+  }
+  .pill-mini{flex:0 1 280px;min-width:180px}
+  .pill-thumb{display:grid;width:46px;height:46px;flex-basis:46px;border-radius:11px}
+  .pill-main b{font-size:14px}
+  .pill-main span{font-size:12px}
+  .pill-extra,#btn-pill-prev,#btn-pill-next{display:grid}
+  #btn-pill-like{margin-right:auto}
+
+  .pill-center{
+    flex:1 1 420px;max-width:540px;margin:0 auto;
+    flex-direction:column;gap:4px;
+  }
+  .pill-controls{gap:10px}
+  .pill-btn{width:34px;height:34px}
+  .pill-btn svg{width:18px;height:18px}
+  .pill-play{width:38px;height:38px}
+  .pill-play svg{width:19px;height:19px}
+
+  .pill-progress-row{
+    position:static;width:100%;height:auto;
+    display:flex;align-items:center;gap:10px;
+  }
+  .road-progress{flex:1;height:14px;margin-top:0}
+  .road-progress::before{height:4px;background:rgba(255,255,255,.2)}
+  .road-progress i{height:4px}
+  .pill-time,.pill-duration{display:block;min-width:34px}
+  .pill-time{text-align:right}
+  .pill-duration{text-align:left}
+
+  .pill-right{
+    flex:0 1 260px;min-width:180px;
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  }
+  .bar-volume{width:100px;max-width:110px}
+
+  /* Desktop Drive Mode */
+  body.drive{--card-w:216px;--card-h:296px;--art-h:202px;--pill-h:94px}
+  body.drive .home-grid{grid-template-columns:minmax(0,980px);justify-content:center}
+  body.drive .hero{min-height:calc(100dvh - var(--topbar-h) - var(--pill-h) - 60px)}
+  body.drive .cf-mono{font-size:54px}
+  body.drive .drive-now b{font-size:27px}
+  body.drive .pill{padding:0 32px}
+  body.drive .pill-play{width:46px;height:46px}
+  body.drive .pill-play svg{width:23px;height:23px}
+  body.drive .pill-btn{width:42px;height:42px}
+  body.drive .pill-thumb{width:50px;height:50px;flex-basis:50px}
+
+  /* Desktop Toast & Sheet */
+  .toast{top:calc(var(--topbar-h) + 14px);bottom:auto;transform:translate(-50%,-12px)}
+  body.view-playing .toast{bottom:auto}
+  .toast.show{transform:translate(-50%,0)}
+  .sheet{bottom:calc(var(--pill-h) + 20px)}
+}
+
+/* Hover states only where a real pointer exists */
+@media (hover:hover) and (pointer:fine){
+  .cf-card:hover{border-color:rgba(255,255,255,.75)}
+  .track-row:hover{background:rgba(255,255,255,.1)}
+  .track-row.is-active:hover{background:rgba(255,255,255,.16)}
+  .chip-btn:hover,.preset-btn:hover{background:rgba(255,255,255,.24)}
+  .preset-btn.active:hover{background:#fff}
+  .lib-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.18)}
+  .nav-btn:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .top-nav-btn:hover:not(.is-active){color:#fff;background:rgba(255,255,255,.1)}
+  .pill-btn:hover{background:rgba(255,255,255,.16)}
+  .pill-play:hover{background:#fff}
+  .ctl-btn:hover{background:rgba(255,255,255,.14);color:#fff}
+  .heart-btn:hover{background:rgba(255,255,255,.12);color:#ffb9d2}
+  .wide-btn:hover{opacity:.92}
+  .drive-toggle:hover{background:rgba(255,255,255,.24)}
+  .drive-toggle.on:hover{background:#fff}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}

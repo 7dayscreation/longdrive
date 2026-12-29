@@ -112,7 +112,8 @@ const els = {
   emptyText: $("empty-text"), emptySub: $("empty-sub"),
   saveOfflineText: $("btn-save-offline-text"),
   pillTitle: $("pill-title"), pillSub: $("pill-sub"), pillThumb: $("pill-thumb"),
-  pillTime: $("pill-time"), road: $("road-progress"), roadFill: $("road-fill"),
+  pillTime: $("pill-time"), pillDuration: $("pill-duration"),
+  road: $("road-progress"), roadFill: $("road-fill"),
   libraryGrid: $("library-grid"), libraryTotal: $("library-total"),
   recentList: $("recent-list"), recentEmpty: $("recent-empty"),
   npArt: $("np-art"), npMono: $("np-mono"), npKicker: $("np-kicker"),
@@ -244,7 +245,7 @@ function restoreSettings() {
     if (eq && EQ_PRESETS[eq]) state.eqPreset = eq;
     /* A preset saved on desktop must never switch a phone into the
        Web Audio graph (screen-off playback would stop). */
-    if (window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window) {
+    if (window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(pointer: fine)").matches) {
       state.eqPreset = "Flat";
     }
     const speed = readStore("pmp_speed");
@@ -298,8 +299,14 @@ function renderCoverflow() {
 
   els.flowDots.innerHTML = PLAYLISTS.map((_, i) =>
     '<i class="' + (i === state.playlistIndex ? "on" : "") + '"></i>').join("");
-  els.tagline.textContent = playlistDef().tagline;
-  els.ambient.style.background = playlistDef().bg;
+  const def = playlistDef();
+  if (def.key === "old-is-gold" && state.tracks.length) {
+    const realCount = state.tracks.filter((t) => !String(t.id).startsWith("local-")).length;
+    els.tagline.textContent = realCount + " songs for one long drive.";
+  } else {
+    els.tagline.textContent = def.tagline;
+  }
+  els.ambient.style.background = def.bg;
 }
 
 function selectPlaylist(index, opts) {
@@ -489,13 +496,14 @@ function syncToggleButtons() {
 }
 
 function updateProgressUI() {
-  const dur = audio.duration || 0;
-  const cur = audio.currentTime || 0;
+  const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+  const cur = isFinite(audio.currentTime) && audio.currentTime > 0 ? audio.currentTime : 0;
   const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
   els.roadFill.style.width = pct + "%";
   els.road.style.setProperty("--head", pct + "%");
   els.road.setAttribute("aria-valuenow", String(Math.round(pct)));
   els.pillTime.textContent = formatTime(cur);
+  if (els.pillDuration) els.pillDuration.textContent = formatTime(dur);
   if (!state.scrubbing) {
     els.npSeek.value = dur > 0 ? String(Math.round((cur / dur) * 1000)) : "0";
     els.npSeek.style.setProperty("--fill", pct + "%");
@@ -644,8 +652,8 @@ async function clearAudioCache() {
    desktop AND (b) the user explicitly picks a non-Flat preset.
    On phones the presets are disabled with an honest note in the UI.
    There is no fake/label-only EQ anywhere. */
-const IS_TOUCH_DEVICE = window.matchMedia("(pointer: coarse)").matches ||
-  "ontouchstart" in window;
+const IS_TOUCH_DEVICE = window.matchMedia("(pointer: coarse)").matches &&
+  !window.matchMedia("(pointer: fine)").matches;
 const EQ_ALLOWED = !IS_TOUCH_DEVICE;
 const eq = { ctx: null, filters: [], ready: false, failed: false };
 
@@ -897,7 +905,8 @@ function toggleMute() {
 }
 function syncVolumeUI() {
   const pct = Math.round((state.isMuted ? 0 : state.volume) * 100);
-  [$("np-volume-slider"), $("settings-volume-slider")].forEach((slider) => {
+  [$("np-volume-slider"), $("settings-volume-slider"), $("bar-volume-slider")].forEach((slider) => {
+    if (!slider) return;
     slider.value = String(pct);
     slider.style.setProperty("--fill", pct + "%");
   });
@@ -1000,10 +1009,11 @@ function syncMediaSessionState() {
 /* ── Views, Drive Mode, sheets ───────────────────────────────────────── */
 function setView(view) {
   state.view = view;
+  document.body.classList.toggle("view-playing", view === "playing");
   document.querySelectorAll(".view").forEach((el) => {
     el.classList.toggle("is-active", el.id === "view-" + view);
   });
-  document.querySelectorAll(".nav-btn").forEach((btn) => {
+  document.querySelectorAll(".nav-btn, .top-nav-btn").forEach((btn) => {
     btn.classList.toggle("is-active", btn.getAttribute("data-view") === view);
   });
   if (view === "library") renderLibrary();
@@ -1014,10 +1024,12 @@ function setView(view) {
 function setDriveMode(on) {
   state.driveMode = on;
   document.body.classList.toggle("drive", on);
-  const btn = $("btn-drive");
-  btn.classList.toggle("on", on);
-  btn.textContent = on ? "DRIVE ON" : "DRIVE MODE";
-  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  [$("btn-drive"), $("btn-drive-top")].forEach((btn) => {
+    if (!btn) return;
+    btn.classList.toggle("on", on);
+    btn.textContent = on ? "DRIVE ON" : "DRIVE MODE";
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   if (on) setView("home");
   renderCoverflow(); /* Drive Mode uses larger cards */
   showToast(on ? "Drive Mode on — big controls, no distractions." : "Drive Mode off");
@@ -1060,11 +1072,14 @@ function addLocalFiles(fileList) {
 function initEvents() {
   initCoverflowSwipe();
 
-  document.querySelectorAll(".nav-btn").forEach((btn) => {
+  document.querySelectorAll(".nav-btn, .top-nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => setView(btn.getAttribute("data-view")));
   });
 
   $("btn-drive").addEventListener("click", () => setDriveMode(!state.driveMode));
+  if ($("btn-drive-top")) {
+    $("btn-drive-top").addEventListener("click", () => setDriveMode(!state.driveMode));
+  }
 
   els.search.addEventListener("input", (e) => {
     state.searchQuery = e.target.value;
@@ -1082,7 +1097,7 @@ function initEvents() {
   $("btn-save-current-playlist").addEventListener("click", savePlaylistOffline);
   $("btn-clear-cache").addEventListener("click", clearAudioCache);
 
-  /* Pill */
+  /* Pill / Player Bar */
   $("btn-pill-play").addEventListener("click", togglePlayPause);
   $("btn-pill-next").addEventListener("click", () => playNext(true));
   $("btn-pill-prev").addEventListener("click", playPrev);
@@ -1095,11 +1110,15 @@ function initEvents() {
     if (e.target.closest("#road-progress")) return;
     setView("playing");
   });
+  if ($("btn-bar-mute")) $("btn-bar-mute").addEventListener("click", toggleMute);
+  if ($("btn-bar-expand")) $("btn-bar-expand").addEventListener("click", () => setView("playing"));
 
-  /* Road-dash seek: click + drag */
+  /* Progress bar seek: click + drag */
   const roadSeek = (e) => {
     const rect = els.road.getBoundingClientRect();
-    seekToFraction((e.clientX - rect.left) / rect.width);
+    if (rect.width <= 0) return;
+    const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    seekToFraction(frac);
   };
   els.road.addEventListener("pointerdown", (e) => {
     e.stopPropagation();
@@ -1137,8 +1156,9 @@ function initEvents() {
   });
   els.npSeek.addEventListener("change", () => { state.scrubbing = false; updateProgressUI(); });
 
-  /* Volume + speed (both places stay in sync) */
-  [$("np-volume-slider"), $("settings-volume-slider")].forEach((slider) => {
+  /* Volume + speed (all places stay in sync) */
+  [$("np-volume-slider"), $("settings-volume-slider"), $("bar-volume-slider")].forEach((slider) => {
+    if (!slider) return;
     slider.addEventListener("input", (e) => setVolume(parseInt(e.target.value, 10) / 100));
   });
   [$("np-speed-select"), $("settings-speed-select")].forEach((sel) => {

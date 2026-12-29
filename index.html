@@ -14,10 +14,24 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23241d5e'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%239d94e8' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='13' fill='%237b72c9'/%3E%3Ccircle cx='50' cy='50' r='4' fill='%23f4f1ff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="ambient" id="ambient" aria-hidden="true"></div>
+
+<!-- ══════════ DESKTOP TOPBAR ══════════ -->
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <div class="wordmark"><span class="disc-icon" aria-hidden="true"></span>LongDrive</div>
+    <nav class="top-nav" aria-label="Main">
+      <button class="top-nav-btn is-active" type="button" data-view="home">Home</button>
+      <button class="top-nav-btn" type="button" data-view="library">Library</button>
+      <button class="top-nav-btn" type="button" data-view="playing">Now Playing</button>
+      <button class="top-nav-btn" type="button" data-view="settings">Settings</button>
+    </nav>
+    <button class="drive-toggle topbar-drive" id="btn-drive-top" type="button" aria-pressed="false" title="Drive Mode: big controls, no list">DRIVE MODE</button>
+  </div>
+</header>
 
 <div class="app" id="app">
 
@@ -82,17 +96,19 @@
 
       <div class="library-grid" id="library-grid"></div>
 
-      <section class="panel" aria-label="Recently played">
-        <div class="panel-head"><h2>Recently Played</h2></div>
-        <div class="track-list compact" id="recent-list"></div>
-        <p class="panel-empty" id="recent-empty">Songs you play will appear here.</p>
-      </section>
+      <div class="library-panels">
+        <section class="panel" aria-label="Recently played">
+          <div class="panel-head"><h2>Recently Played</h2></div>
+          <div class="track-list compact" id="recent-list"></div>
+          <p class="panel-empty" id="recent-empty">Songs you play will appear here.</p>
+        </section>
 
-      <section class="panel" aria-label="Add your own files">
-        <div class="panel-head"><h2>Your Files</h2></div>
-        <p class="panel-text">Add MP3 / M4A / WAV files from this device. They play right here in the player.</p>
-        <button class="wide-btn" id="btn-add-files-library" type="button">Add music files</button>
-      </section>
+        <section class="panel" aria-label="Add your own files">
+          <div class="panel-head"><h2>Your Files</h2></div>
+          <p class="panel-text">Add MP3 / M4A / WAV files from this device. They play right here in the player.</p>
+          <button class="wide-btn" id="btn-add-files-library" type="button">Add music files</button>
+        </section>
+      </div>
     </div>
   </main>
 
@@ -163,118 +179,139 @@
       <h1 class="page-title">Settings</h1>
       <p class="page-sub">Tune your personal listening atmosphere.</p>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Sound EQ</h2><span class="panel-value" id="settings-eq-value">Flat</span></div>
-        <div class="preset-row" id="eq-presets">
-          <button class="preset-btn" type="button" data-preset="Flat">Flat</button>
-          <button class="preset-btn" type="button" data-preset="BassBoost">Bass Boost</button>
-          <button class="preset-btn" type="button" data-preset="Vocal">Vocal Clarity</button>
-          <button class="preset-btn" type="button" data-preset="Acoustic">Acoustic</button>
-          <button class="preset-btn" type="button" data-preset="Treble">Treble Air</button>
-        </div>
-        <p class="panel-text" id="eq-note">Real equalizer for desktop. On phones it stays off, so music keeps playing with the screen off.</p>
-      </section>
+      <div class="settings-grid">
+        <section class="panel">
+          <div class="panel-head"><h2>Sound EQ</h2><span class="panel-value" id="settings-eq-value">Flat</span></div>
+          <div class="preset-row" id="eq-presets">
+            <button class="preset-btn" type="button" data-preset="Flat">Flat</button>
+            <button class="preset-btn" type="button" data-preset="BassBoost">Bass Boost</button>
+            <button class="preset-btn" type="button" data-preset="Vocal">Vocal Clarity</button>
+            <button class="preset-btn" type="button" data-preset="Acoustic">Acoustic</button>
+            <button class="preset-btn" type="button" data-preset="Treble">Treble Air</button>
+          </div>
+          <p class="panel-text" id="eq-note">Real equalizer for desktop. On phones it stays off, so music keeps playing with the screen off.</p>
+        </section>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Sleep Timer</h2><span class="panel-value" id="settings-timer-value">Off</span></div>
-        <div class="preset-row" id="timer-presets">
-          <button class="preset-btn" type="button" data-timer="0">Off</button>
-          <button class="preset-btn" type="button" data-timer="15">15 min</button>
-          <button class="preset-btn" type="button" data-timer="30">30 min</button>
-          <button class="preset-btn" type="button" data-timer="45">45 min</button>
-          <button class="preset-btn" type="button" data-timer="60">60 min</button>
-          <button class="preset-btn" type="button" data-timer="track">End of track</button>
-        </div>
-      </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Sleep Timer</h2><span class="panel-value" id="settings-timer-value">Off</span></div>
+          <div class="preset-row" id="timer-presets">
+            <button class="preset-btn" type="button" data-timer="0">Off</button>
+            <button class="preset-btn" type="button" data-timer="15">15 min</button>
+            <button class="preset-btn" type="button" data-timer="30">30 min</button>
+            <button class="preset-btn" type="button" data-timer="45">45 min</button>
+            <button class="preset-btn" type="button" data-timer="60">60 min</button>
+            <button class="preset-btn" type="button" data-timer="track">End of track</button>
+          </div>
+        </section>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Playback</h2></div>
-        <div class="setting-row">
-          <span>Speed</span>
-          <select id="settings-speed-select" aria-label="Playback speed">
-            <option value="0.75">0.75x</option>
-            <option value="1" selected>1.0x</option>
-            <option value="1.25">1.25x</option>
-            <option value="1.5">1.5x</option>
-            <option value="2">2.0x</option>
-          </select>
-        </div>
-        <div class="setting-row">
-          <span>Volume</span>
-          <input id="settings-volume-slider" type="range" min="0" max="100" value="80" aria-label="Volume">
-        </div>
-      </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Playback</h2></div>
+          <div class="setting-row">
+            <span>Speed</span>
+            <select id="settings-speed-select" aria-label="Playback speed">
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2.0x</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span>Volume</span>
+            <input id="settings-volume-slider" type="range" min="0" max="100" value="80" aria-label="Volume">
+          </div>
+        </section>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Offline Drive</h2><span class="panel-value" id="cache-count">0 saved</span></div>
-        <p class="panel-text" id="cache-desc">Save songs on this device for zero-network playback on long drives.</p>
-        <div class="panel-actions">
-          <button class="wide-btn" id="btn-save-current-playlist" type="button">Save current playlist offline</button>
-          <button class="wide-btn ghost" id="btn-clear-cache" type="button">Clear offline cache</button>
-        </div>
-      </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Offline Drive</h2><span class="panel-value" id="cache-count">0 saved</span></div>
+          <p class="panel-text" id="cache-desc">Save songs on this device for zero-network playback on long drives.</p>
+          <div class="panel-actions">
+            <button class="wide-btn" id="btn-save-current-playlist" type="button">Save current playlist offline</button>
+            <button class="wide-btn ghost" id="btn-clear-cache" type="button">Clear offline cache</button>
+          </div>
+        </section>
 
-      <section class="panel">
-        <div class="panel-head"><h2>Your Files</h2></div>
-        <p class="panel-text">Add audio files from this device into the player.</p>
-        <button class="wide-btn" id="btn-add-files-settings" type="button">Add music files</button>
-      </section>
+        <section class="panel">
+          <div class="panel-head"><h2>Your Files</h2></div>
+          <p class="panel-text">Add audio files from this device into the player.</p>
+          <button class="wide-btn" id="btn-add-files-settings" type="button">Add music files</button>
+        </section>
 
-      <section class="panel shortcuts-panel">
-        <div class="panel-head"><h2>Keyboard Shortcuts</h2></div>
-        <div class="shortcut-grid">
-          <span><kbd>Space</kbd> Play / Pause</span>
-          <span><kbd>N</kbd> Next</span>
-          <span><kbd>P</kbd> Previous</span>
-          <span><kbd>S</kbd> Shuffle</span>
-          <span><kbd>R</kbd> Repeat</span>
-          <span><kbd>L</kbd> Like</span>
-          <span><kbd>M</kbd> Mute</span>
-          <span><kbd>←</kbd><kbd>→</kbd> Seek 5s</span>
-          <span><kbd>↑</kbd><kbd>↓</kbd> Volume</span>
-        </div>
-      </section>
+        <section class="panel shortcuts-panel">
+          <div class="panel-head"><h2>Keyboard Shortcuts</h2></div>
+          <div class="shortcut-grid">
+            <span><kbd>Space</kbd> Play / Pause</span>
+            <span><kbd>N</kbd> Next</span>
+            <span><kbd>P</kbd> Previous</span>
+            <span><kbd>S</kbd> Shuffle</span>
+            <span><kbd>R</kbd> Repeat</span>
+            <span><kbd>L</kbd> Like</span>
+            <span><kbd>M</kbd> Mute</span>
+            <span><kbd>←</kbd><kbd>→</kbd> Seek 5s</span>
+            <span><kbd>↑</kbd><kbd>↓</kbd> Volume</span>
+          </div>
+        </section>
+      </div>
 
       <p class="foot-note">LongDrive · Mehul's personal collection</p>
     </div>
   </main>
 </div>
 
-<!-- ══════════ GLASS PILL PLAYER ══════════ -->
+<!-- ══════════ PLAYER BAR (Responsive: docked bar on desktop, compact mini-player on mobile) ══════════ -->
 <div class="pill" id="pill" role="region" aria-label="Player">
-  <button class="pill-btn" id="btn-pill-prev" type="button" aria-label="Previous song">
-    <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
-  </button>
-  <button class="pill-btn pill-play" id="btn-pill-play" type="button" aria-label="Play or pause">
-    <svg id="pill-play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-  </button>
-  <button class="pill-btn" id="btn-pill-next" type="button" aria-label="Next song">
-    <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
-  </button>
   <div class="pill-mini" id="pill-mini" title="Open Now Playing">
     <div class="pill-thumb" id="pill-thumb">OG</div>
     <div class="pill-main">
       <b id="pill-title">Chura Liya Hai Tumne Jo Dil Ko</b>
       <span id="pill-sub">Old Is Gold</span>
-      <div class="road-progress" id="road-progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-        <i id="road-fill"></i>
-      </div>
     </div>
-    <span class="pill-time" id="pill-time">0:00</span>
   </div>
+
   <button class="pill-btn pill-extra" id="btn-pill-like" type="button" aria-label="Like this song" aria-pressed="false">
     <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.9-10-9.3C.4 8.6 2.2 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4c.9-1.3 2.3-2.4 4.3-2.4 3.5 0 5.3 3.6 3.7 6.7C19.5 16.1 12 21 12 21z" transform="scale(.92) translate(1 0)"/></svg>
   </button>
-  <button class="pill-btn" id="btn-pill-shuffle" type="button" aria-label="Shuffle" aria-pressed="false">
-    <svg class="stroke-icon" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-  </button>
-  <button class="pill-btn pill-extra" id="btn-pill-repeat" type="button" aria-label="Repeat" aria-pressed="false">
-    <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4V7H8a3 3 0 0 0-3 3v1H3v-1a5 5 0 0 1 5-5h9V2zM7 22l-4-4 4-4v3h9a3 3 0 0 0 3-3v-1h2v1a5 5 0 0 1-5 5H7v3z"/></svg>
-    <span class="repeat-badge" id="pill-repeat-badge" hidden>1</span>
-  </button>
+
+  <div class="pill-center">
+    <div class="pill-controls">
+      <button class="pill-btn pill-extra" id="btn-pill-shuffle" type="button" aria-label="Shuffle" aria-pressed="false">
+        <svg class="stroke-icon" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+      </button>
+      <button class="pill-btn" id="btn-pill-prev" type="button" aria-label="Previous song">
+        <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+      </button>
+      <button class="pill-btn pill-play" id="btn-pill-play" type="button" aria-label="Play or pause">
+        <svg id="pill-play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <button class="pill-btn" id="btn-pill-next" type="button" aria-label="Next song">
+        <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+      </button>
+      <button class="pill-btn pill-extra" id="btn-pill-repeat" type="button" aria-label="Repeat" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4V7H8a3 3 0 0 0-3 3v1H3v-1a5 5 0 0 1 5-5h9V2zM7 22l-4-4 4-4v3h9a3 3 0 0 0 3-3v-1h2v1a5 5 0 0 1-5 5H7v3z"/></svg>
+        <span class="repeat-badge" id="pill-repeat-badge" hidden>1</span>
+      </button>
+    </div>
+    <div class="pill-progress-row">
+      <span class="pill-time" id="pill-time">0:00</span>
+      <div class="road-progress" id="road-progress" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+        <i id="road-fill"></i>
+      </div>
+      <span class="pill-time pill-duration" id="pill-duration">0:00</span>
+    </div>
+  </div>
+
+  <div class="pill-right">
+    <button class="pill-btn" id="btn-bar-mute" type="button" aria-label="Mute or unmute">
+      <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3 2.5-2.5L20.4 11 17.9 13.5l2.5 2.5-1.4 1.4-2.5-2.5L14 17.4l-1.4-1.4 2.5-2.5L12.6 11 14 9.6l2.5 2.4z"/></svg>
+    </button>
+    <input class="bar-volume" id="bar-volume-slider" type="range" min="0" max="100" value="80" aria-label="Volume">
+    <button class="pill-btn" id="btn-bar-expand" type="button" aria-label="Open Now Playing" title="Open Now Playing">
+      <svg class="stroke-icon" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+    </button>
+  </div>
 </div>
 
-<!-- ══════════ BOTTOM NAV ══════════ -->
+<!-- ══════════ BOTTOM NAV (Mobile / Tablet only) ══════════ -->
 <nav class="bottom-nav" aria-label="Main">
   <button class="nav-btn is-active" type="button" data-view="home">
     <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg>Home
@@ -321,6 +358,6 @@
      this is what lets music keep playing on a phone with the screen off. -->
 <audio id="audio" preload="auto"></audio>
 
-<script src="player.js?v=3"></script>
+<script src="player.js?v=4"></script>
 </body>
 </html>

@@ -6,9 +6,9 @@
    cache, managed by player.js), and old shell caches are cleaned on
    activate without touching that audio cache.
    Bump SHELL_VERSION whenever shell files change. */
-const SHELL_VERSION = "longdrive-shell-v3";
+const SHELL_VERSION = "longdrive-shell-v5";
 const SHELL_FILES = [
-  "./", "./index.html", "./style.css?v=3", "./player.js?v=3",
+  "./", "./index.html", "./style.css?v=5", "./player.js?v=4",
   "./manifest.json", "./playlist.json",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png"
 ];
